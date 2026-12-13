@@ -11,10 +11,10 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /en/v0.9/guide/getting-started
+      link: /en/v1/guide/getting-started
     - theme: alt
       text: View Samples
-      link: /en/v0.9/samples/overview
+      link: /en/v1/samples/restaurant-finder
     - theme: alt
       text: GitHub
       link: https://github.com/shawnwang15/a2ui-vue
@@ -29,21 +29,21 @@ features:
     details: Built with Composition API and &lt;script setup&gt;, full TypeScript support, seamlessly integrated with the Vue ecosystem.
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>'
     title: Rich Component Library
-    details: 20+ built-in components covering layout, content, media, and input — extensible with custom Catalog support.
+    details: The official basic catalog renders by default, with all 18 components looking and behaving as in the official Lit, React and Angular renderers. Extend it with catalogs of your own.
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18 9 9 0 0 1 0-18Z"/><path d="M3 12h18"/></svg>'
     title: Theme System
-    details: Built-in defaultTheme with custom theme injection via provideA2UI, easily adapting to your product design system.
+    details: The look belongs to your app. A theme passed to createA2ui becomes --a2ui-* custom properties, so it adapts to your design system.
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
     title: Easy Integration
     details: Published in both ESM and CJS formats — just three lines of code to add A2UI rendering to any Vue app.
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>'
     title: Monorepo Project
-    details: Includes Vue Renderer, Web Core, Node.js Agent SDK, and multiple full-featured demo applications.
+    details: The official @a2ui/web_core handles the protocol and a2ui-vue renders it. The repository ships a playground, a component gallery and a restaurant finder sample.
 ---
 
 <div class="home-description">
 
-This project brings complete **Vue 3 support** to the A2UI protocol — a brand-new Vue 3 renderer built with the Composition API, along with multiple sample applications. It maintains protocol spec and component parity with the official Angular and Lit implementations by Google. See the sample videos or download to try it out.
+This project is a **Vue 3 renderer** for the A2UI 1.0 protocol. The protocol side (messages, data binding, validation, catalogs and both RPC directions) comes from the official `@a2ui/web_core`; a2ui-vue only renders, so its components look and behave as in the official Lit, React and Angular implementations. Any Vue component or component library can replace them one component at a time.
 
 </div>
 
@@ -51,7 +51,7 @@ This project brings complete **Vue 3 support** to the A2UI protocol — a brand-
   <a href="https://www.npmjs.com/package/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/npm/v/a2ui-vue?color=4f46e5&amp;label=npm" alt="npm version"></a>
   <a href="https://github.com/shawnwang15/a2ui-vue/blob/main/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/npm/l/a2ui-vue?color=059669" alt="license"></a>
   <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/github/stars/shawnwang15/a2ui-vue?style=flat&amp;color=db2777&amp;label=GitHub" alt="GitHub stars"></a>
-  <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Vue-3.4%2B-42b883" alt="Vue 3.4+"></a>
+  <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Vue-3.5%2B-42b883" alt="Vue 3.5+"></a>
 </div>
 
 <div class="home-quickstart">
@@ -63,14 +63,14 @@ This project brings complete **Vue 3 support** to the A2UI protocol — a brand-
   <div class="home-quickstart-grid">
 
 ```bash
-npm install a2ui-vue
+npm install a2ui-vue zod
 ```
 
 ```ts
 // main.ts
-import { provideA2UI, DEFAULT_CATALOG, defaultTheme } from 'a2ui-vue'
+import { createA2ui } from 'a2ui-vue'
 
-provideA2UI({ app, catalog: DEFAULT_CATALOG, theme: defaultTheme })
+app.use(createA2ui({ onOutbound: (message) => sendToAgent(message) }))
 ```
 
   </div>
@@ -78,5 +78,5 @@ provideA2UI({ app, catalog: DEFAULT_CATALOG, theme: defaultTheme })
 
 <div class="home-cta">
   <h2>Ready to let an Agent drive your UI?</h2>
-  <p>Read the full guide, or jump straight into the Playground to try live A2UI JSON rendering.</p>
+  <p>Read the full guide, or run the restaurant finder sample to see a whole round trip between an agent and a Vue shell.</p>
 </div>

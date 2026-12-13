@@ -1,3 +1,47 @@
+## 1.0.0
+
+面向 A2UI 1.0 的 Vue 3 渲染器。本次发布有意与 0.9.x 断代：只读取 A2UI `1.0` 消息。
+
+### 新功能
+
+#### 协议交给官方核心
+
+- 依赖已发布的 `@a2ui/web_core`（`~0.18.0`），仓库内自带的核心拷贝移除。
+- `A2uiClient` 与 `createA2uiClient` 封装官方 `MessageProcessor`，并固定为 `1.0`。
+- `createA2ui` 是 Vue 插件，负责安装 client、官方 basic catalog 样式、Markdown 渲染器和宿主侧主题。`useA2ui` 返回运行时：`client`、`surfaces`、`theme` 与 `setTheme`。
+- `A2uiSurface` 渲染一个 surface，只需 `surfaceId`，surface 从当前应用的运行时里查找。
+- `onOutbound` 接收所有渲染器发往 agent 的消息：`action`、`callAgentFunction`、`rendererFunctionResponse` 与 `error`。传输方式交给应用决定。
+- `getRendererCapabilities` 在 `1.0` 命名空间下上报 catalog。
+
+#### 默认使用官方 basic catalog
+
+- 18 个基础组件以官方自定义元素渲染，连同各组件 API（`ButtonApi`、`TextApi` 等）和函数原样再导出。
+
+#### 在 catalog 中接入 Vue 组件与组件库
+
+- `defineVueComponent(api, component)` 把组件 API 与 Vue 组件配对。
+- `useA2uiComponent(api)` 为组件提供已求值的 props、`@metadata`、`weightStyle`，以及无障碍标签和校验错误的元素标记方法。
+- `A2uiChild` 渲染某个 prop 引用的子组件；`A2uiNode` 渲染任意已解析节点。
+- 每个 Vue 组件都渲染在一个 `<a2ui-vue-*>` 宿主元素（`display: contents`）里，宿主承载它的 `@accessibility`：`aria-live`、`aria-hidden` 和 `inert` 写在宿主上，label 和 description 写在组件标记的元素上。在官方容器里，Vue 通过 Teleport 把组件渲染进容器创建的宿主，内容仍留在应用的 Vue 树中，保留 provide/inject 上下文。
+- `extendCatalog` 按名称替换组件或函数，可选使用新的 catalog id。沿用原 id 时，只能重新实现已有条目，且约定（schema、父子约束、函数的返回类型和调用方）必须不变，否则直接报错：catalog id 代表 Agent 与渲染器之间一份固定的约定，新增或修改条目需要新的 catalog id。`createVueCatalog` 从零创建 catalog。
+
+#### 宿主侧主题
+
+- `theme: { primaryColor, mode, tokens }` 转换为每个 surface 上的 `--a2ui-*` CSS 变量。
+
+### 问题修复
+
+- 1.0 消息的更新不再依赖全局版本计数器触发整树重渲染，每个组件只随自身节点的属性变化而更新。
+
+### 破坏性变更
+
+- 移除 `provideA2UI`、`useA2UIConfig`、`useMessageProcessor`、`A2UiRenderer`、`useDynamicComponent`、`useBinder`、`SCHEMA_REGISTRY`、`buildCoreCatalog`、`DEFAULT_CATALOG`、`defaultTheme` 以及 18 个 `A2UI*` Vue 组件。
+- 主题退出协议：`createSurface.theme` 不再生效，与 A2UI 1.0 规范一致。
+- `A2UISurface` 更名为 `A2uiSurface`，且只接受 `surfaceId`。
+- A2UI `v0.8` 与 `v0.9` 消息会被拒绝。
+
+---
+
 ## 0.9.5
 
 ### 新功能

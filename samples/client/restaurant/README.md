@@ -1,51 +1,41 @@
-# Vue Restaurant Demo
+# Restaurant finder shell
 
-A Vue 3 implementation of the Restaurant Finder demo using a2ui-vue renderer.
+A Vue 3 client for the restaurant finder agent. It speaks standard A2A (`message/send`) with the
+[A2UI 1.0 extension](https://a2ui.org/specification/v1.0-a2ui-extension-specification/): the agent's UI arrives as data
+parts with the MIME type `application/a2ui+json`, and the renderer's actions travel back the same way.
 
-## Prerequisites
+Because the transport is the standard one, the same shell works with any agent that implements the extension, including
+the official Python restaurant finder.
 
-- Node.js 18+
-- Python 3.10+ with `uv` installed (for the agent)
+## Run
 
-## Setup
-
-1. Install dependencies:
 ```bash
-npm install
+pnpm install
+pnpm build:lib              # the shell consumes the built package
+pnpm dev:agent              # the TypeScript agent on http://localhost:10002
+pnpm dev:restaurant         # the shell on http://localhost:4001
 ```
 
-2. Build the @a2ui/web_core and a2ui-vue dependencies:
+Without an `LLM_API_KEY` the agent answers from its stored examples, so the round trip works with no model at all. With
+a key it answers from a model; see `samples/agent/restaurant_finder/README.md`.
+
+## Point the shell at another agent
+
+In development the shell calls the agent under `/a2a`, which the Vite dev server proxies:
+
 ```bash
-cd ../../../renderers/web_core && npm install && npm run build
-cd ../../../renderers/vue && npm install && npm run build
+A2A_AGENT_URL=http://localhost:10002 pnpm dev:restaurant   # default
 ```
 
-## Running
+To call an agent directly instead of through the proxy, set `VITE_AGENT_URL` to its absolute URL. The agent then has to
+allow the shell's origin.
 
-### Development Mode
+## How it fits together
 
-Run both the agent and the web app:
-```bash
-npm run demo
-```
+| File            | Role                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/client.ts` | Creates the shared client with the outbound handler, sends the user's text, applies the agent's A2UI messages, and forwards actions |
+| `src/App.vue`   | The conversation: one entry per exchange, each rendering its own surfaces                                        |
+| `src/main.ts`   | Installs `createA2ui` with that shared client. `onOutbound` is set on the client, not here                       |
 
-Or run them separately:
-
-1. Start the agent:
-```bash
-npm run serve:agent
-```
-
-2. Start the development server:
-```bash
-npm run dev
-```
-
-Then open http://localhost:4000 in your browser.
-
-## Architecture
-
-- `/src/App.vue` - Main application component
-- `/src/client.ts` - A2A client for communicating with the agent
-- `/src/theme.ts` - Theme configuration for A2UI components
-- `/src/styles.css` - Global styles
+`samples/shared` holds the transport: the A2A client, and the helpers that read and write A2UI data parts.

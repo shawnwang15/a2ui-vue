@@ -1,8 +1,8 @@
 {
   "name": "a2ui-vue",
-  "version": "0.9.5",
+  "version": "1.0.0",
   "type": "module",
-  "description": "A2UI Vue3 Renderer (A2UI protocol v0.9, built on @a2ui/web_core)",
+  "description": "Vue 3 renderer for the A2UI 1.0 protocol, built on @a2ui/web_core",
   "author": "shawnwang15@163.com",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -13,40 +13,36 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
-    "./dist/*": "./dist/*"
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build --mode lib",
-    "build:lib": "vite build --mode lib",
-    "typecheck": "vue-tsc --noEmit"
+    "build": "vite build",
+    "build:lib": "vite build",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "dompurify": "^3.3.1",
-    "markdown-it": "^14.1.0"
+    "@a2ui/markdown-it": "~0.2.6",
+    "@a2ui/web_core": "~0.18.0"
   },
   "peerDependencies": {
-    "vue": "^3.4.0",
-    "@a2ui/web_core": "^0.9.1"
-  },
-  "peerDependenciesMeta": {
-    "@a2ui/web_core": {
-      "optional": true
-    }
+    "vue": "^3.5.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.2",
     "@types/node": "^20.17.19",
-    "@vitejs/plugin-vue": "^6.0.3",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "jsdom": "^26.1.0",
     "typescript": "~5.9.3",
-    "vite": "^7.3.1",
-    "vite-plugin-dts": "^4.5.4",
+    "vite": "^8.4.2",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2",
     "vue": "^3.5.27",
     "vue-tsc": "^2.2.0",
-    "@a2ui/web_core": "workspace:*",
     "zod": "^3.25.76"
   },
   "sideEffects": false,
@@ -56,8 +52,13 @@
     "url": "https://github.com/shawnwang15/a2ui-vue.git"
   },
   "homepage": "https://github.com/shawnwang15/a2ui-vue",
-
   "keywords": [
-    "a2ui","A2UI","a2ui-vue","a2ui-vue3","v0.9","web_core"
+    "a2ui",
+    "A2UI",
+    "a2ui-vue",
+    "a2ui-vue3",
+    "agent-to-ui",
+    "generative-ui",
+    "vue3"
   ]
 }

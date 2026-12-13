@@ -1,24 +1,25 @@
 {
   "name": "vue-gallery",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "Component gallery: static A2UI 1.0 examples rendered by a2ui-vue, no agent needed",
   "scripts": {
-    "dev": "vite --force",
-    "dev:gallery": "vite --force",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
     "a2ui-vue": "workspace:*",
-    "@a2ui/web_core": "workspace:*",
-    "vue": "^3.5.27"
+    "vue": "^3.5.27",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^20.17.19",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "typescript": "~5.9.2",
-    "vite": "^7.3.1",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2",
     "vue-tsc": "^2.2.0"
   }
 }

@@ -11,10 +11,10 @@ hero:
   actions:
     - theme: brand
       text: 快速上手
-      link: /v0.9/guide/getting-started
+      link: /v1/guide/getting-started
     - theme: alt
       text: 查看示例
-      link: /v0.9/samples/overview
+      link: /v1/samples/restaurant-finder
     - theme: alt
       text: GitHub
       link: https://github.com/shawnwang15/a2ui-vue
@@ -29,21 +29,21 @@ features:
     details: 使用 Composition API 与 &lt;script setup&gt;，完整 TypeScript 类型支持，与 Vue 生态无缝集成。
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>'
     title: 丰富组件库
-    details: 内置布局、内容、媒体、输入等 20+ 个开箱即用的组件，支持自定义 Catalog 扩展。
+    details: 默认渲染官方 basic catalog 的 18 个组件，外观和行为与官方 Lit、React、Angular 渲染器一致，并支持自定义 Catalog 扩展。
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18 9 9 0 0 1 0-18Z"/><path d="M3 12h18"/></svg>'
     title: 主题系统
-    details: 内建 defaultTheme，支持通过 provideA2UI 注入自定义主题，轻松适配产品设计规范。
+    details: 主题属于应用，协议里不再携带主题；通过 createA2ui 注入的主题会变成 --a2ui-* CSS 变量，轻松适配产品设计规范。
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>'
     title: 易于集成
     details: ESM / CJS 双格式发布，仅需三行代码即可在任意 Vue 应用中接入 A2UI 渲染能力。
   - icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>'
     title: Monorepo 工程
-    details: 包含 Vue Renderer、Web Core、Node.js Agent SDK 及多个全功能 Demo 应用。
+    details: 协议交给官方 @a2ui/web_core 处理，a2ui-vue 只负责渲染；仓库附带 playground、组件画廊和餐厅查找示例。
 ---
 
 <div class="home-description">
 
-本项目为 A2UI 协议带来完整的 **Vue 3 支持**——基于 Vue 3 Composition API 实现全新的 Vue 3 渲染器，并提供多个配套示例应用，与Google官方现有的 Angular 及 Lit 实现保持一致的协议规范与组件体验，具体请观看示例视频或下载体验。
+本项目为 A2UI 1.0 协议提供 **Vue 3 渲染器**。协议部分（消息、数据绑定、校验、catalog、双向函数调用）全部来自官方 `@a2ui/web_core`，a2ui-vue 只做渲染适配，因此组件外观和行为与官方 Lit、React、Angular 实现保持一致；任何 Vue 组件或组件库都可以逐个替换官方组件。
 
 </div>
 
@@ -51,7 +51,7 @@ features:
   <a href="https://www.npmjs.com/package/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/npm/v/a2ui-vue?color=4f46e5&amp;label=npm" alt="npm version"></a>
   <a href="https://github.com/shawnwang15/a2ui-vue/blob/main/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/npm/l/a2ui-vue?color=059669" alt="license"></a>
   <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/github/stars/shawnwang15/a2ui-vue?style=flat&amp;color=db2777&amp;label=GitHub" alt="GitHub stars"></a>
-  <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Vue-3.4%2B-42b883" alt="Vue 3.4+"></a>
+  <a href="https://github.com/shawnwang15/a2ui-vue" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Vue-3.5%2B-42b883" alt="Vue 3.5+"></a>
 </div>
 
 <div class="home-quickstart">
@@ -63,14 +63,14 @@ features:
   <div class="home-quickstart-grid">
 
 ```bash
-npm install a2ui-vue
+npm install a2ui-vue zod
 ```
 
 ```ts
 // main.ts
-import { provideA2UI, DEFAULT_CATALOG, defaultTheme } from 'a2ui-vue'
+import { createA2ui } from 'a2ui-vue'
 
-provideA2UI({ app, catalog: DEFAULT_CATALOG, theme: defaultTheme })
+app.use(createA2ui({ onOutbound: (message) => sendToAgent(message) }))
 ```
 
   </div>
@@ -78,5 +78,5 @@ provideA2UI({ app, catalog: DEFAULT_CATALOG, theme: defaultTheme })
 
 <div class="home-cta">
   <h2>准备好让 Agent 驱动你的界面了吗？</h2>
-  <p>查看完整指南，或者直接在 Playground 中体验 A2UI JSON 实时渲染。</p>
+  <p>阅读完整指南，或者直接运行餐厅查找示例，体验 Agent 与 Vue shell 之间的完整往返。</p>
 </div>

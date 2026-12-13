@@ -1,14 +1,22 @@
-import { A2uiSchemaManager, BasicCatalog, VERSION_0_9 } from '../agent_sdks/dist/index.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
+// Checks every stored example the way a renderer holding the basic catalog would.
+import { readdirSync, readFileSync } from 'node:fs'
+import { validatePayload } from '@a2ui/agent'
+import { basicCatalog } from '@a2ui/web_core/v1_0'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const examplesPath = path.join(__dirname, 'examples');
+const directory = new URL('./examples/1.0/', import.meta.url)
+let failed = false
 
-const mgr = new A2uiSchemaManager({
-  version: VERSION_0_9,
-  catalogs: [BasicCatalog.getConfig(VERSION_0_9, examplesPath)]
-});
-const catalog = mgr.getSelectedCatalog();
-const result = catalog.loadExamples(examplesPath, true);
-console.log('All examples validated successfully. Total output length:', result.length);
+for (const file of readdirSync(directory).sort()) {
+  if (!file.endsWith('.json')) {
+    continue
+  }
+  try {
+    validatePayload([basicCatalog], JSON.parse(readFileSync(new URL(file, directory), 'utf8')))
+    console.log(`ok    ${file}`)
+  } catch (error) {
+    failed = true
+    console.log(`FAIL  ${file}\n      ${error.message}`)
+  }
+}
+
+process.exit(failed ? 1 : 0)

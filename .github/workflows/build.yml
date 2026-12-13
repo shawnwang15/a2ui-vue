@@ -29,10 +29,20 @@ jobs:
     - name: Install dependencies
       run: pnpm install
 
-    - name: Run build lib
+    # The playground and the samples consume the built package and its types.
+    - name: Build a2ui-vue
       run: pnpm run build:lib
 
-    - name: Run build
+    - name: Typecheck
+      run: pnpm run typecheck
+
+    - name: Test a2ui-vue
+      run: pnpm run test
+
+    - name: Validate agent examples
+      run: pnpm --filter @a2ui/agent-restaurant-finder validate:examples
+
+    - name: Build docs
       run: pnpm run build:doc
 
     - name: Upload artifact

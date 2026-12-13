@@ -1,3 +1,60 @@
+## 1.0.0
+
+The Vue 3 renderer for A2UI 1.0. This release is a break with 0.9.x on purpose: it reads A2UI `1.0` messages only.
+
+### Features
+
+#### Protocol handled by the official core
+
+- Depends on the published `@a2ui/web_core` (`~0.18.0`). The copy of the core that lived in this repository is gone.
+- `A2uiClient` and `createA2uiClient` wrap the official `MessageProcessor` and pin it to `1.0`.
+- `createA2ui` is the Vue plugin. It installs the client, the official basic catalog styles, the Markdown renderer and
+  the host-side theme. `useA2ui` returns the runtime: `client`, `surfaces`, `theme` and `setTheme`.
+- `A2uiSurface` renders a surface. It takes `surfaceId` and finds the surface in the current application.
+- `onOutbound` receives every renderer-to-agent message: `action`, `callAgentFunction`,
+  `rendererFunctionResponse` and `error`. Transport is left to the application.
+- `getRendererCapabilities` reports the catalogs under the `1.0` namespace.
+
+#### Official basic catalog by default
+
+- The 18 basic components render as the official custom elements. They are re-exported unchanged, with their APIs
+  (`ButtonApi`, `TextApi`, ...) and functions.
+
+#### Vue components and component libraries in a catalog
+
+- `defineVueComponent(api, component)` pairs a component API with a Vue component.
+- `useA2uiComponent(api)` gives that component its resolved props, `@metadata`, a `weightStyle`, and the two element
+  markers for accessibility and validation errors.
+- `A2uiChild` renders the child a prop refers to; `A2uiNode` renders any resolved node.
+- Every Vue component renders inside an `<a2ui-vue-*>` host element (`display: contents`) that carries its
+  `@accessibility`: `aria-live`, `aria-hidden` and `inert` on the host, the label and description on the element the
+  component marks. In an official container Vue teleports the component into the host the container created, so the
+  content stays in the application's Vue tree with its provided context.
+- `extendCatalog` replaces components or functions by name, optionally under a new catalog id. Under the base id it
+  only re-implements existing entries with an unchanged contract (schema, placement rules, function return type and
+  callers) and throws otherwise, since a catalog id names one fixed contract between agent and renderer; adding or
+  changing entries needs a new catalog id. `createVueCatalog` builds a catalog from scratch.
+
+#### Host-side theme
+
+- `theme: { primaryColor, mode, tokens }` becomes `--a2ui-*` custom properties on each surface.
+
+### Bug Fixes
+
+- A 1.0 message no longer depends on a global version counter to re-render: each component updates from its own
+  node's properties.
+
+### Breaking Changes
+
+- Removed `provideA2UI`, `useA2UIConfig`, `useMessageProcessor`, `A2UiRenderer`, `useDynamicComponent`,
+  `useBinder`, `SCHEMA_REGISTRY`, `buildCoreCatalog`, `DEFAULT_CATALOG`, `defaultTheme` and the 18 `A2UI*` Vue
+  components.
+- Removed the theme from the protocol: `createSurface.theme` has no effect, as A2UI 1.0 specifies.
+- `A2UISurface` is now `A2uiSurface` and takes `surfaceId` only.
+- A2UI `v0.8` and `v0.9` messages are rejected.
+
+---
+
 ## 0.9.5
 
 ### Features

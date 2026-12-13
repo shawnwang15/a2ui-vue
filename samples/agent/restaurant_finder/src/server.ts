@@ -1,212 +1,97 @@
-// Copyright 2026 Google LLC
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//      https://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
+import { randomUUID } from 'node:crypto'
+import type { Request, Response } from 'express'
 
-/**
- * A2A HTTP server for the Restaurant Finder agent.
- */
+/** What the agent sends back for one A2A message. */
+export type Part =
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'data'; readonly data: readonly unknown[]; readonly metadata: { readonly mimeType: string } }
 
-import express, { type Request, type Response } from 'express';
-import cors from 'cors';
-import { randomUUID } from 'crypto';
-import { getA2uiAgentExtension, VERSION_0_9 } from '@a2ui/agent-sdk';
-
-export interface WirePart {
-  kind: 'text' | 'data';
-  text?: string;
-  data?: Record<string, unknown>;
-  metadata?: Record<string, unknown>;
+/** The `message` of an A2A `message/send` request, as far as this agent reads it. */
+export interface AgentMessage {
+  readonly parts?: readonly Part[]
+  readonly contextId?: string
+  readonly metadata?: Readonly<Record<string, unknown>>
 }
 
-const A2UI_EXTENSION_URI = 'https://a2ui.org/a2a-extension/a2ui/v0.9';
+/** Answers one message, from a model or from the stored examples. */
+export type Answerer = (message: AgentMessage) => Promise<readonly Part[]>
 
-export function clientSupportsA2UI(
-  req: Request,
-  message?: { extensions?: string[] },
-): boolean {
-  const header = (req.headers['x-a2a-extensions'] as string | undefined) ?? '';
-  if (header.includes(A2UI_EXTENSION_URI)) return true;
-  return (message?.extensions ?? []).includes(A2UI_EXTENSION_URI);
-}
+const A2UI_EXTENSION_URI = 'https://a2ui.org/a2a-extension/a2ui/v1.0'
+const BASIC_CATALOG_ID = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
 
-export function buildTaskResponse(
-  rpcId: string | number,
-  contextId: string,
-  parts: WirePart[],
-): Record<string, unknown> {
-  const taskId = randomUUID();
-  return {
-    jsonrpc: '2.0',
-    id: rpcId,
-    result: {
-      id: taskId,
-      contextId,
-      kind: 'task',
-      status: {
-        state: 'completed',
-        message: {
-          kind: 'message',
-          messageId: randomUUID(),
-          role: 'agent',
-          parts,
-          taskId,
-          contextId,
-        },
-        timestamp: new Date().toISOString(),
-      },
-    },
-  };
-}
-
-export function createServer() {
-  const app = express();
-  app.use(cors({ origin: /^http:\/\/localhost:\d+$/, credentials: true }));
-  app.use(express.json());
-  return app;
-}
-
-export function buildAgentCard(
-  baseUrl: string,
-  schemaManager: { acceptsInlineCatalogs: boolean; supportedCatalogIds: string[] },
-): Record<string, unknown> {
-  const extension = getA2uiAgentExtension({
-    acceptsInlineCatalogs: schemaManager.acceptsInlineCatalogs,
-    supportedCatalogIds: schemaManager.supportedCatalogIds,
-  });
-
+/** What a renderer reads to learn where the agent is and what it may send. */
+export function createAgentCard() {
   return {
     name: 'Restaurant Agent',
     description: 'This agent helps find restaurants based on user criteria.',
-    url: baseUrl,
+    url: '/',
     version: '1.0.0',
-    protocolVersion: '0.2.7',
-    defaultInputModes: ['text', 'text/plain'],
-    defaultOutputModes: ['text', 'text/plain'],
+    protocolVersion: '0.3.0',
+    defaultInputModes: [{ mimeType: 'text/plain' }],
+    defaultOutputModes: [{ mimeType: 'text/plain' }, { mimeType: 'application/a2ui+json' }],
     capabilities: {
       streaming: false,
-      extensions: [extension],
+      extensions: [
+        {
+          uri: A2UI_EXTENSION_URI,
+          description: 'Sends A2UI 1.0 surfaces.',
+          required: false,
+          params: { supportedCatalogIds: [BASIC_CATALOG_ID] },
+        },
+      ],
     },
     skills: [
       {
         id: 'find_restaurants',
-        name: 'Find Restaurants Tool',
-        description:
-          'Helps find restaurants based on user criteria (e.g., cuisine, location).',
+        name: 'Find restaurants',
+        description: 'Finds restaurants by cuisine and location, and takes bookings.',
         tags: ['restaurant', 'finder'],
-        examples: ['Find me the top 10 chinese restaurants in the US'],
+        examples: ['Top 5 Chinese restaurants in New York'],
       },
     ],
-  };
+  }
 }
 
-export function attachHandlers(
-  app: ReturnType<typeof express>,
-  agentCardFn: () => Record<string, unknown>,
-  messageHandler: (
-    query: string,
-    useUI: boolean,
-    req: Request,
-  ) => Promise<WirePart[]>,
-) {
-  app.get('/.well-known/agent-card.json', (_req, res: Response) => {
-    res.json(agentCardFn());
-  });
+interface RpcRequest {
+  readonly jsonrpc?: string
+  readonly id?: string | number | null
+  readonly method?: string
+  readonly params?: { readonly message?: AgentMessage }
+}
 
-  app.post('/', async (req: Request, res: Response) => {
-    const body = req.body as {
-      jsonrpc: string;
-      method: string;
-      id: string | number;
-      params?: {
-        message?: {
-          parts?: Array<{ kind: string; text?: string; data?: Record<string, unknown> }>;
-          extensions?: string[];
-          contextId?: string;
-        };
-      };
-    };
+/** Handles one JSON-RPC request: this agent implements `message/send` only. */
+export async function handleRequest(request: Request, response: Response, answer: Answerer): Promise<void> {
+  const body = (request.body ?? {}) as RpcRequest
+  const reply = (payload: Record<string, unknown>) => response.json({ jsonrpc: '2.0', id: body.id ?? null, ...payload })
 
-    if (body.method !== 'message/send' && body.method !== 'message/stream') {
-      res.json({
-        jsonrpc: '2.0',
-        id: body.id,
-        error: { code: -32601, message: 'Method not found' },
-      });
-      return;
-    }
+  if (body.method !== 'message/send') {
+    reply({ error: { code: -32601, message: `Unsupported method: ${body.method ?? 'none'}` } })
+    return
+  }
+  const message = body.params?.message
+  if (!message) {
+    reply({ error: { code: -32602, message: 'params.message is required' } })
+    return
+  }
 
-    const message = body.params?.message;
-    const contextId = message?.contextId ?? randomUUID();
-    const useUI = clientSupportsA2UI(req, message);
-
-    let query = '';
-    let uiEvent: Record<string, unknown> | null = null;
-
-    for (const part of message?.parts ?? []) {
-      if (part.kind === 'text' && part.text) {
-        query = part.text;
-      } else if (part.kind === 'data' && part.data) {
-        const data = part.data as Record<string, unknown>;
-        if ('action' in data) {
-          uiEvent = data['action'] as Record<string, unknown>;
-        } else if ('userAction' in data) {
-          uiEvent = data['userAction'] as Record<string, unknown>;
-        } else if ('request' in data) {
-          query = data['request'] as string;
-        }
-      }
-    }
-
-    if (uiEvent) {
-      const action = (uiEvent['name'] as string) ?? '';
-      const ctx = (uiEvent['context'] ?? {}) as Record<string, unknown>;
-
-      switch (action) {
-        case 'book_restaurant': {
-          const restaurantName = ctx['restaurantName'] ?? 'Unknown Restaurant';
-          const address = ctx['address'] ?? 'Address not provided';
-          const imageUrl = ctx['imageUrl'] ?? '';
-          query = `USER_WANTS_TO_BOOK: ${restaurantName}, Address: ${address}, ImageURL: ${imageUrl}`;
-          break;
-        }
-        case 'confirm_booking': {
-          const bookingData = JSON.stringify(ctx);
-          query = `User submitted a booking: ${bookingData}`;
-          break;
-        }
-        default:
-          query = `User submitted an event: ${action} with data: ${JSON.stringify(ctx)}`;
-      }
-    }
-
-    if (!query) {
-      query = 'Show me some restaurants';
-    }
-
-    console.log(
-      `[RestaurantAgentExecutor] Received query: "${query}", useUI: ${useUI}`,
-    );
-
-    try {
-      const parts = await messageHandler(query, useUI, req);
-      res.json(buildTaskResponse(body.id, contextId, parts));
-    } catch (err) {
-      console.error('Error processing request:', err);
-      res.json({
-        jsonrpc: '2.0',
-        id: body.id,
-        error: { code: -32603, message: 'Internal error' },
-      });
-    }
-  });
+  try {
+    const parts = await answer(message)
+    const taskId = randomUUID()
+    const contextId = message.contextId ?? randomUUID()
+    reply({
+      result: {
+        id: taskId,
+        contextId,
+        kind: 'task',
+        status: {
+          state: 'completed',
+          timestamp: new Date().toISOString(),
+          message: { kind: 'message', messageId: randomUUID(), role: 'agent', taskId, contextId, parts },
+        },
+      },
+    })
+  } catch (error) {
+    console.error('[restaurant] The agent failed to answer.', error)
+    reply({ error: { code: -32603, message: 'Internal error' } })
+  }
 }

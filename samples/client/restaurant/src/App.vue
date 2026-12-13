@@ -1,292 +1,223 @@
-
-
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue';
-import { provideA2UI, DEFAULT_CATALOG, A2UISurface } from 'a2ui-vue';
-import { useClient } from './client';
-import { theme } from './theme';
+import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { A2uiSurface, useA2ui, useA2uiTheme } from 'a2ui-vue'
+import { agent, type Turn } from './client'
 
-// Provide A2UI configuration
+const { theme, setTheme } = useA2ui()
+const { themeClass, themeStyle } = useA2uiTheme()
 
+const turns = ref<readonly Turn[]>([])
+const draft = ref('Top 5 Chinese restaurants in New York.')
+const busy = ref(false)
+const failure = ref<string>()
+const input = useTemplateRef<HTMLInputElement>('input')
 
-const { isLoading, makeRequest, processor } = useClient();
+const isDark = computed(() => theme.value.mode === 'dark')
+const colorScheme = computed(() => {
+  if (theme.value.mode === 'system') return 'light dark'
+  return theme.value.mode
+})
 
-const loadingTextIndex = ref(0);
-const hasData = ref(false);
-const inputValue = ref('Top 5 Chinese restaurants in New York.');
+const LOADING_TEXTS = ['Finding the best spots for you…', 'Checking reviews…', 'Looking for open tables…']
+const loadingText = ref(LOADING_TEXTS[0])
+let loadingTimer: number | undefined
 
-const loadingTextLines = [
-  'Finding the best spots for you...',
-  'Checking reviews...',
-  'Looking for open tables...',
-  'Almost there...',
-];
+watch(busy, (value) => {
+  window.clearInterval(loadingTimer)
+  if (value) {
+    let index = 0
+    loadingText.value = LOADING_TEXTS[0]
+    loadingTimer = window.setInterval(() => {
+      index = (index + 1) % LOADING_TEXTS.length
+      loadingText.value = LOADING_TEXTS[index]
+    }, 2000)
+  }
+})
 
-let loadingInterval: number | undefined;
+onUnmounted(() => window.clearInterval(loadingTimer))
 
-const surfaces = computed(() => {
-  return Array.from(processor.getSurfaces());
-});
+// A turn the agent added by answering an action joins the conversation.
+agent.onTurn = (turn) => {
+  turns.value = [...turns.value, turn]
+}
 
-async function handleSubmit(event: Event) {
-  event.preventDefault();
-
-  if (inputValue.value) {
-    startLoadingAnimation();
-    await makeRequest(inputValue.value);
-    hasData.value = true;
-    stopLoadingAnimation();
+async function submit(): Promise<void> {
+  const text = draft.value.trim()
+  if (!text || busy.value) {
+    return
+  }
+  busy.value = true
+  failure.value = undefined
+  try {
+    const turn = await agent.send(text)
+    if (turn) {
+      turns.value = [...turns.value, turn]
+    }
+    input.value?.focus()
+  } catch (error) {
+    failure.value = error instanceof Error ? error.message : String(error)
+  } finally {
+    busy.value = false
   }
 }
 
-function toggleTheme() {
-  const { colorScheme } = window.getComputedStyle(document.body);
-  const classList = document.body.classList;
-
-  if (colorScheme === 'dark') {
-    classList.add('light');
-    classList.remove('dark');
-  } else {
-    classList.add('dark');
-    classList.remove('light');
-  }
+function toggleTheme(): void {
+  setTheme({ ...theme.value, mode: isDark.value ? 'light' : 'dark' })
 }
-
-function startLoadingAnimation() {
-  loadingTextIndex.value = 0;
-
-  loadingInterval = window.setInterval(() => {
-    loadingTextIndex.value = (loadingTextIndex.value + 1) % loadingTextLines.length;
-  }, 2000);
-}
-
-function stopLoadingAnimation() {
-  if (loadingInterval) {
-    clearInterval(loadingInterval);
-    loadingInterval = undefined;
-  }
-}
-
-onUnmounted(() => {
-  stopLoadingAnimation();
-});
 </script>
 
 <template>
-  <div class="app">
-    <!-- Loading state -->
-    <div v-if="isLoading" class="pending">
-      <div class="spinner"></div>
-      <div class="loading-text">{{ loadingTextLines[loadingTextIndex] }}</div>
-    </div>
-
-    <!-- Form state -->
-    <form v-else-if="!hasData" @submit="handleSubmit">
-      <img class="hero-img" src="/hero.png" alt="Image of the restaurant" />
-
-      <h1 class="app-title">Restaurant Finder</h1>
-      <div>
-        <input
-          required
-          v-model="inputValue"
-          autocomplete="off"
-          id="body"
-          name="body"
-          type="text"
-          :disabled="isLoading"
-        />
-        <button type="submit" :disabled="isLoading">
-          <span class="g-icon filled-heavy">send</span>
-        </button>
-      </div>
-    </form>
-
-    <!-- Results state -->
-    <div v-else class="surfaces">
-      <A2UISurface
-        v-for="[surfaceId] in surfaces"
-        :key="surfaceId"
-        :surface-id="surfaceId"
-      />
-    </div>
-
-    <button @click="toggleTheme" class="theme-toggle" ref="toggleButton">
-      <span class="g-icon filled-heavy"></span>
+  <div class="shell" :class="themeClass" :style="[themeStyle, { colorScheme }]">
+    <button class="shell__theme" type="button" @click="toggleTheme">
+      {{ isDark ? 'Light' : 'Dark' }}
     </button>
+
+    <main class="shell__main">
+      <img v-if="turns.length === 0" class="shell__hero" src="/hero.png" alt="" />
+      <h1 class="shell__title">Restaurant Finder</h1>
+
+      <form class="ask" @submit.prevent="submit">
+        <input
+          ref="input"
+          v-model="draft"
+          class="ask__input"
+          type="text"
+          autocomplete="off"
+          aria-label="Ask the restaurant finder"
+          :disabled="busy"
+        />
+        <button class="ask__submit" type="submit" :disabled="busy || draft.trim() === ''">Ask</button>
+      </form>
+      <p v-if="failure" class="shell__error" role="alert">{{ failure }}</p>
+
+      <p v-if="busy" class="shell__status" role="status">{{ loadingText }}</p>
+
+      <ol class="turns">
+        <li v-for="turn in turns" :key="turn.id" class="turns__item">
+          <p v-if="turn.prompt" class="turns__prompt">{{ turn.prompt }}</p>
+          <p v-if="turn.text" class="turns__text">{{ turn.text }}</p>
+          <A2uiSurface v-for="surfaceId in turn.surfaceIds" :key="surfaceId" :surface-id="surfaceId" />
+        </li>
+      </ol>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.app {
-  display: block;
-  max-width: 640px;
-  margin: 0 auto;
-  min-height: 100%;
-  color: light-dark(var(--n-10), var(--n-90));
-  font-family: var(--font-family);
+.shell {
+  min-height: 100vh;
+  background: light-dark(#f7f7fb, #15171c);
+  color: light-dark(#1f2430, #e6e8ee);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-.hero-img {
-  width: 100%;
-  max-width: 400px;
-  aspect-ratio: 1280/720;
+.shell__main {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+.shell__hero {
+  display: block;
+  width: min(100%, 480px);
   height: auto;
-  margin-bottom: var(--bb-grid-size-6);
-  display: block;
-  margin: 0 auto;
+  margin: 0 auto 16px;
+  border-radius: 16px;
 }
 
-.surfaces {
-  width: 100%;
-  max-width: 100svw;
-  padding: var(--bb-grid-size-3);
-  animation: fadeIn 1s cubic-bezier(0, 0, 0.3, 1) 0.3s backwards;
+.shell__title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 500;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 16px;
-  align-items: center;
-  padding: 16px 0;
-  animation: fadeIn 1s cubic-bezier(0, 0, 0.3, 1) 1s backwards;
-}
-
-form h1 {
-  color: light-dark(var(--p-40), var(--n-90));
-}
-
-form > div {
-  display: flex;
-  flex: 1;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-}
-
-form > div > input {
-  display: block;
-  flex: 1;
-  border-radius: 32px;
-  padding: 16px 24px;
-  border: 1px solid var(--p-60);
-  background: light-dark(var(--n-100), var(--n-10));
-  font-size: 16px;
-}
-
-form > div > button {
-  display: flex;
-  align-items: center;
-  background: var(--p-40);
-  color: var(--n-100);
-  border: none;
-  padding: 8px 16px;
-  border-radius: 32px;
-  opacity: 0.5;
-  cursor: pointer;
-}
-
-form > div > button:not([disabled]) {
-  opacity: 1;
-}
-
-.pending {
-  width: 100%;
-  min-height: 200px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  animation: fadeIn 1s cubic-bezier(0, 0, 0.3, 1) 0.3s backwards;
-  gap: 16px;
-}
-
-.spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid rgba(255, 255, 255, 0.1);
-  border-left-color: var(--p-60);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-.theme-toggle {
-  padding: 0;
-  margin: 0;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.shell__theme {
   position: fixed;
-  top: var(--bb-grid-size-3);
-  right: var(--bb-grid-size-4);
-  background: light-dark(var(--n-100), var(--n-0));
-  border-radius: 50%;
-  color: var(--p-30);
+  top: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  border: 1px solid light-dark(#d9dce5, #2c303a);
+  border-radius: 999px;
+  background: light-dark(#ffffff, #1c1f26);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
   cursor: pointer;
-  width: 48px;
-  height: 48px;
-  font-size: 32px;
 }
 
-.theme-toggle .g-icon {
-  pointer-events: none;
+.ask {
+  display: flex;
+  gap: 8px;
 }
 
-.theme-toggle .g-icon::before {
-  content: "dark_mode";
+.ask__input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 20px;
+  border: 1px solid light-dark(#d9dce5, #2c303a);
+  border-radius: 999px;
+  background: light-dark(#ffffff, #1c1f26);
+  color: inherit;
+  font: inherit;
 }
 
-.g-icon {
-  font-family: "Material Symbols Outlined", "Google Symbols";
-  font-weight: normal;
-  font-style: normal;
-  font-display: optional;
-  font-size: 20px;
-  width: 1em;
-  height: 1em;
-  user-select: none;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: "liga";
-  -webkit-font-smoothing: antialiased;
-  overflow: hidden;
-  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 48, "ROND" 100;
+.ask__input:focus-visible,
+.ask__submit:focus-visible,
+.shell__theme:focus-visible {
+  outline: 2px solid var(--a2ui-color-primary);
+  outline-offset: 2px;
 }
 
-.g-icon.filled {
-  font-variation-settings: "FILL" 1, "wght" 300, "GRAD" 0, "opsz" 48, "ROND" 100;
+.ask__submit {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a2ui-color-primary);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
 }
 
-.g-icon.filled-heavy {
-  font-variation-settings: "FILL" 1, "wght" 700, "GRAD" 0, "opsz" 48, "ROND" 100;
+.ask__submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-@container style(--color-scheme: dark) {
-  .theme-toggle .g-icon::before {
-    content: "light_mode";
-    color: var(--n-90);
-  }
+.shell__error,
+.shell__status,
+.turns__prompt {
+  margin: 16px 0;
+  font-size: 14px;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.shell__error {
+  color: light-dark(#d92d20, #f97066);
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.shell__status,
+.turns__prompt {
+  color: light-dark(#6b7280, #9aa1b1);
+}
+
+.turns {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.turns__item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.turns__text {
+  margin: 0;
+  white-space: pre-wrap;
 }
 </style>

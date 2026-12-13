@@ -1,39 +1,102 @@
-
-
-// Core exports
-export { provideA2UI, useA2UIConfig } from './config';
-export type { A2UIConfig, A2UITheme, ProvideA2UIOptions } from './config';
-export { useMessageProcessor, MessageProcessor } from './data/processor';
-export type { DispatchedEvent } from './data/processor';
-export { useMarkdownRenderer } from './data/markdown';
-export type { A2AServerPayload, A2TextPayload, A2DataPayload } from './data/types';
-
-// Rendering exports
-export { default as A2UiRenderer } from './rendering/A2UIRenderer.vue';
-export { useDynamicComponent } from './rendering/useDynamicComponent';
-export { useBinder } from './rendering/useBinder';
-export type { ChildRef, UseBinderResult } from './rendering/useBinder';
-export { SCHEMA_REGISTRY } from './rendering/schemas';
-export { buildCoreCatalog } from './rendering/catalog';
+// Protocol boundary: the only code in this package that talks to @a2ui/web_core's processor.
+export { A2uiClient, createA2uiClient } from './core/client'
 export type {
-  Catalog,
-  CatalogEntry,
-  CatalogLoader,
-  VueComponentApi,
-  VueComponentNode,
-} from './rendering/catalog';
-export { DEFAULT_CATALOG } from './catalog/default';
-
-// Component exports
-export { default as A2UISurface } from './catalog/A2UISurface.vue';
-export { theme as defaultTheme } from './theme';
-
-// Re-export commonly used v0.9 types from @a2ui/web_core for downstream samples.
-export { createFunctionImplementation } from '@a2ui/web_core/v0_9';
+  A2uiClientOptions,
+  A2uiInboundMessage,
+  A2uiInboundPayload,
+  A2uiRendererDataModel,
+  A2uiRendererDataModelOptions,
+  A2uiRendererMetadata,
+} from './core/client'
+export { getRendererCapabilities } from './core/capabilities'
+export {
+  isActionMessage,
+  isCallAgentFunctionMessage,
+  isErrorMessage,
+  isRendererFunctionResponseMessage,
+} from './core/outbound'
+export type { A2uiOutboundHandler, A2uiOutboundMessage } from './core/outbound'
+export { callAgentFunction } from './core/rpc'
+export { A2UI_MIME_TYPE, A2UI_PROTOCOL_VERSION } from './core/version'
 export type {
-  A2uiMessage,
-  A2uiClientAction,
-  A2uiClientMessage,
-  A2uiClientCapabilities,
+  CallOptions,
+  ComponentApi,
+  ComponentNode,
+  ExecutionContext,
   FunctionImplementation,
-} from '@a2ui/web_core/v0_9';
+  RendererCapabilities,
+  RendererErrorMessage,
+  SurfaceModel,
+} from '@a2ui/web_core'
+export type { AgentToRendererMessage, RendererToAgentMessage } from '@a2ui/web_core/v1_0'
+
+// Vue plugin and rendering components
+export { A2UI_CONTEXT_KEY, createA2ui, useA2ui, useA2uiTheme } from './plugin'
+export type { A2uiPluginOptions } from './plugin'
+export type { A2uiAccessibilityTargets, A2uiContext, A2uiSurfaceScope } from './plugin/context'
+export { default as A2uiSurface } from './components/A2uiSurface.vue'
+export { default as A2uiNode } from './components/A2uiNode.vue'
+export { default as A2uiChild } from './components/A2uiChild.vue'
+
+// @a2ui/web_core signals in Vue
+export { useSignal } from './reactivity/useSignal'
+export { useNodeProps } from './reactivity/useNodeProps'
+
+// Component contract: how a Vue component, or a whole component library, joins a catalog
+export {
+  createVueCatalog,
+  defineVueComponent,
+  extendCatalog,
+  isVueComponentImplementation,
+  toA2uiViewProps,
+  toA2uiViewValue,
+  useA2uiComponent,
+} from './catalog'
+export type {
+  A2uiCatalogComponent,
+  A2uiChildRef,
+  A2uiComponentProps,
+  DefineVueComponentOptions,
+  ExtendCatalogOptions,
+  UseA2uiComponentResult,
+  VueCatalogOptions,
+  VueComponentImplementation,
+} from './catalog'
+
+// Host-side theme and Markdown
+export { defaultA2uiTheme, themeToClass, themeToStyle } from './theme'
+export type { A2uiTheme } from './theme'
+export { installMarkdown, renderMarkdown } from './markdown'
+export type { MarkdownRenderer, MarkdownRendererOptions } from './markdown'
+
+// Official basic catalog, re-exported as is
+export {
+  AudioPlayerApi,
+  BASIC_CATALOG_ID,
+  BASIC_COMPONENTS,
+  BASIC_FUNCTIONS,
+  ButtonApi,
+  CardApi,
+  CheckBoxApi,
+  ChoicePickerApi,
+  ColumnApi,
+  DateTimeInputApi,
+  DividerApi,
+  IconApi,
+  ImageApi,
+  ListApi,
+  ModalApi,
+  RowApi,
+  SliderApi,
+  TabsApi,
+  TextApi,
+  TextFieldApi,
+  VideoApi,
+  basicCatalog,
+  computeColorVariant,
+  injectBasicCatalogStyles,
+} from './basic'
+
+// Authoring kit for custom catalogs
+export { Catalog, createFunctionImplementation } from '@a2ui/web_core'
+export { CommonSchemas, childList, componentId, dynamicBoolean, dynamicNumber, dynamicString } from '@a2ui/web_core/v1_0'

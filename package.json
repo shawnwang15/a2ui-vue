@@ -1,14 +1,17 @@
 {
   "name": "a2ui-vue-workspace",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
+  "description": "Vue 3 renderer for the A2UI 1.0 protocol: library, playground, samples and docs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build:lib": "pnpm -r --stream run --if-present build:lib",
-    "dev:gallery": "pnpm -r --stream run --if-present --parallel dev:gallery",
-    "dev:contact": "pnpm -r --stream run --if-present --parallel dev:contact",
-    "dev:restaurant": "pnpm -r --stream run --if-present --parallel dev:restaurant",
+    "typecheck": "pnpm -r --stream run --if-present typecheck",
+    "build:lib": "pnpm --filter a2ui-vue build",
+    "test": "pnpm --filter a2ui-vue test",
+    "dev:playground": "pnpm --filter a2ui-vue-playground dev",
+    "dev:gallery": "pnpm --filter vue-gallery dev",
+    "dev:restaurant": "pnpm --filter vue-restaurant dev",
+    "dev:agent": "pnpm --filter @a2ui/agent-restaurant-finder dev",
     "build:doc": "pnpm --filter a2ui-vue-docs build"
   },
   "author": "shawnwang15@163.com",
@@ -19,6 +22,9 @@
   },
   "homepage": "https://github.com/shawnwang15/a2ui-vue",
   "keywords": [
-    "a2ui","A2UI","a2ui-vue","a2ui-vue3"
+    "a2ui",
+    "A2UI",
+    "a2ui-vue",
+    "a2ui-vue3"
   ]
 }
