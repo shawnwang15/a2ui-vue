@@ -1,0 +1,67 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "restaurant-list",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["heading", "restaurants"] },
+        { "id": "heading", "component": "Text", "text": { "@path": "/heading" } },
+        {
+          "id": "restaurants",
+          "component": "List",
+          "children": { "componentId": "restaurant_card", "path": "/items" },
+          "direction": "vertical",
+          "align": "stretch"
+        },
+        { "id": "restaurant_card", "component": "Card", "child": "card_body" },
+        { "id": "card_body", "component": "Column", "children": ["photo", "name", "meta", "book"] },
+        { "id": "photo", "component": "Image", "url": { "@path": "imageUrl" }, "description": { "@path": "name" }, "fit": "cover", "variant": "mediumFeature" },
+        { "id": "name", "component": "Text", "text": { "@path": "name" } },
+        { "id": "meta", "component": "Text", "text": { "@path": "detail" }, "variant": "caption" },
+        {
+          "id": "book",
+          "component": "Button",
+          "child": "book_label",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "restaurant_selected",
+              "context": { "restaurantId": { "@path": "id" }, "restaurantName": { "@path": "name" } }
+            }
+          }
+        },
+        { "id": "book_label", "component": "Text", "text": "Book a table" }
+      ],
+      "dataModel": {
+        "heading": "Top Chinese restaurants in New York",
+        "items": [
+          {
+            "id": "r1",
+            "name": "Xi'an Famous Foods",
+            "detail": "Spicy and savory hand-pulled noodles. ★★★★☆",
+            "imageUrl": "https://picsum.photos/seed/xian-noodles/640/360"
+          },
+          {
+            "id": "r2",
+            "name": "Han Dynasty",
+            "detail": "Authentic Szechuan cuisine. ★★★★☆",
+            "imageUrl": "https://picsum.photos/seed/han-dynasty/640/360"
+          },
+          {
+            "id": "r3",
+            "name": "RedFarm",
+            "detail": "Modern Chinese with a farm-to-table approach. ★★★★☆",
+            "imageUrl": "https://picsum.photos/seed/redfarm/640/360"
+          },
+          {
+            "id": "r4",
+            "name": "Mott 32",
+            "detail": "Upscale Cantonese dining. ★★★★★",
+            "imageUrl": "https://picsum.photos/seed/mott32/640/360"
+          }
+        ]
+      }
+    }
+  }
+]

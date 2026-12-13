@@ -1,0 +1,32 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Row",
+          "children": ["hello", "vue_btn"]
+        },
+        {
+          "id": "hello",
+          "component": "Text",
+          "text": "Hello"
+        },
+        {
+          "id": "vue_btn",
+          "component": "Button",
+          "child": "btn_label",
+          "action": { "event": { "name": "ping" } }
+        },
+        {
+          "id": "btn_label",
+          "component": "Text",
+          "text": "Click me"
+        }
+      ]
+    }
+  }
+]

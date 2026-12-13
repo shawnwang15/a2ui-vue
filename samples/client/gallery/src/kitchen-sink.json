@@ -1,0 +1,125 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        { "id": "root", "component": "Column", "children": ["intro", "badge_row", "text_card", "input_card", "pick_card", "media_card", "layout_card", "actions"] },
+        {
+          "id": "intro",
+          "component": "Text",
+          "text": "# Component gallery\nEvery component here comes from the official basic catalog, except the badge, which lives in a catalog of its own."
+        },
+        { "id": "badge_row", "component": "Row", "children": ["badge_label", "badge_accent", "badge_neutral"], "align": "center" },
+        { "id": "badge_label", "component": "Text", "text": "A custom component, selected with `@catalogId`:" },
+        { "id": "badge_accent", "component": "Badge", "@catalogId": "https://example.com/a2ui-vue/gallery/extra-catalog.json", "text": "NEW" },
+        { "id": "badge_neutral", "component": "Badge", "@catalogId": "https://example.com/a2ui-vue/gallery/extra-catalog.json", "text": "BETA", "tone": "neutral" },
+
+        { "id": "text_card", "component": "Card", "child": "text_column" },
+        { "id": "text_column", "component": "Column", "children": ["text_title", "text_markdown", "text_caption", "text_divider", "icon_row"] },
+        { "id": "text_title", "component": "Text", "text": "## Text, Icon, Divider" },
+        { "id": "text_markdown", "component": "Text", "text": "Text renders **Markdown**: emphasis, `inline code`, lists and [links](https://a2ui.org)." },
+        { "id": "text_caption", "component": "Text", "text": "A caption variant for secondary text.", "variant": "caption" },
+        { "id": "text_divider", "component": "Divider" },
+        { "id": "icon_row", "component": "Row", "children": ["icon_star", "icon_star_label", "icon_home", "icon_home_label"], "align": "center" },
+        { "id": "icon_star", "component": "Icon", "name": "star" },
+        { "id": "icon_star_label", "component": "Text", "text": "Icon names come from the catalog.", "weight": 1 },
+        { "id": "icon_home", "component": "Icon", "name": "home" },
+        { "id": "icon_home_label", "component": "Text", "text": "One icon is one component.", "weight": 1 },
+
+        { "id": "input_card", "component": "Card", "child": "input_column" },
+        { "id": "input_column", "component": "Column", "children": ["input_title", "field_short", "field_long", "field_number", "field_secret", "field_check", "field_slider", "field_date"] },
+        { "id": "input_title", "component": "Text", "text": "## Inputs" },
+        { "id": "field_short", "component": "TextField", "label": "Name", "value": { "@path": "/form/name" }, "placeholder": "Ada Lovelace", "variant": "shortText" },
+        { "id": "field_long", "component": "TextField", "label": "Notes", "value": { "@path": "/form/notes" }, "placeholder": "Allergies, occasions...", "variant": "longText" },
+        { "id": "field_number", "component": "TextField", "label": "Party size", "value": { "@path": "/form/partySize" }, "variant": "number" },
+        { "id": "field_secret", "component": "TextField", "label": "Access code", "value": { "@path": "/form/code" }, "variant": "obscured" },
+        { "id": "field_check", "component": "CheckBox", "label": "Need a high chair", "value": { "@path": "/form/highChair" } },
+        { "id": "field_slider", "component": "Slider", "label": "Budget per person", "min": 10, "max": 200, "steps": 19, "value": { "@path": "/form/budget" } },
+        { "id": "field_date", "component": "DateTimeInput", "label": "Date", "value": { "@path": "/form/date" }, "enableDate": true, "enableTime": false },
+
+        { "id": "pick_card", "component": "Card", "child": "pick_column" },
+        { "id": "pick_column", "component": "Column", "children": ["pick_title", "pick_chips", "pick_checks"] },
+        { "id": "pick_title", "component": "Text", "text": "## Choice picker" },
+        {
+          "id": "pick_chips",
+          "component": "ChoicePicker",
+          "label": "Seating",
+          "options": [
+            { "value": "window", "label": "Window" },
+            { "value": "bar", "label": "Bar" },
+            { "value": "patio", "label": "Patio" }
+          ],
+          "value": { "@path": "/form/seating" },
+          "variant": "mutuallyExclusive",
+          "displayStyle": "chips"
+        },
+        {
+          "id": "pick_checks",
+          "component": "ChoicePicker",
+          "label": "Dietary notes",
+          "options": [
+            { "value": "vegetarian", "label": "Vegetarian" },
+            { "value": "glutenFree", "label": "Gluten-free" },
+            { "value": "nutAllergy", "label": "Nut allergy" }
+          ],
+          "value": { "@path": "/form/diet" },
+          "variant": "multipleSelection",
+          "displayStyle": "checkbox"
+        },
+
+        { "id": "media_card", "component": "Card", "child": "media_column" },
+        { "id": "media_column", "component": "Column", "children": ["media_title", "media_image", "media_video", "media_audio"] },
+        { "id": "media_title", "component": "Text", "text": "## Media" },
+        { "id": "media_image", "component": "Image", "url": "https://picsum.photos/seed/a2ui-gallery/640/360", "description": "A table set for dinner", "fit": "cover" },
+        { "id": "media_video", "component": "Video", "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" },
+        { "id": "media_audio", "component": "AudioPlayer", "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" },
+
+        { "id": "layout_card", "component": "Card", "child": "layout_column" },
+        { "id": "layout_column", "component": "Column", "children": ["layout_title", "tabs", "list"] },
+        { "id": "layout_title", "component": "Text", "text": "## Tabs and list template" },
+        {
+          "id": "tabs",
+          "component": "Tabs",
+          "tabs": [
+            { "child": "tab_details", "title": "Details" },
+            { "child": "tab_reviews", "title": "Reviews" }
+          ]
+        },
+        { "id": "tab_details", "component": "Text", "text": "The first tab." },
+        { "id": "tab_reviews", "component": "Text", "text": "The second tab." },
+        { "id": "list", "component": "List", "children": { "componentId": "row_template", "path": "/form/guests" }, "direction": "vertical" },
+        { "id": "row_template", "component": "Row", "children": ["row_icon", "row_text"], "align": "center" },
+        { "id": "row_icon", "component": "Icon", "name": "person" },
+        { "id": "row_text", "component": "Text", "text": { "@path": "name" } },
+
+        { "id": "actions", "component": "Row", "children": ["button_default", "button_primary", "button_borderless", "modal"], "align": "center" },
+        { "id": "button_default", "component": "Button", "child": "button_default_label", "action": { "event": { "name": "gallery_click", "context": { "variant": "default" } } } },
+        { "id": "button_default_label", "component": "Text", "text": "Default" },
+        { "id": "button_primary", "component": "Button", "child": "button_primary_label", "variant": "primary", "action": { "event": { "name": "gallery_click", "context": { "variant": "primary" } } } },
+        { "id": "button_primary_label", "component": "Text", "text": "Primary" },
+        { "id": "button_borderless", "component": "Button", "child": "button_borderless_label", "variant": "borderless", "action": { "event": { "name": "gallery_click", "context": { "variant": "borderless" } } } },
+        { "id": "button_borderless_label", "component": "Text", "text": "Borderless" },
+        { "id": "modal_trigger", "component": "Button", "child": "modal_trigger_label", "action": { "event": { "name": "open_modal" } } },
+        { "id": "modal_trigger_label", "component": "Text", "text": "Open modal" },
+        { "id": "modal", "component": "Modal", "trigger": "modal_trigger", "content": "modal_content" },
+        { "id": "modal_content", "component": "Text", "text": "A modal. Its trigger is the button above." }
+      ],
+      "dataModel": {
+        "form": {
+          "name": "Ada Lovelace",
+          "notes": "",
+          "partySize": "4",
+          "code": "",
+          "highChair": false,
+          "budget": 60,
+          "date": "2026-12-20",
+          "seating": "window",
+          "diet": ["vegetarian"],
+          "guests": [{ "name": "Ada Lovelace" }, { "name": "Grace Hopper" }]
+        }
+      }
+    }
+  }
+]

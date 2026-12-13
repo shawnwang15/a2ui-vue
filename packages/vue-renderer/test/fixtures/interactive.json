@@ -1,0 +1,77 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": ["greeting", "name_field", "count_list", "submit"]
+        },
+        {
+          "id": "greeting",
+          "component": "Text",
+          "text": { "@call": "formatString", "args": { "value": { "@path": "/greeting" } } }
+        },
+        {
+          "id": "name_field",
+          "component": "TextField",
+          "label": "Name",
+          "value": { "@path": "/name" },
+          "@accessibility": { "label": "Your name" },
+          "@checks": [
+            {
+              "condition": { "@call": "required", "args": { "value": { "@path": "/name" } } },
+              "message": "Name is required."
+            }
+          ]
+        },
+        {
+          "id": "count_list",
+          "component": "List",
+          "children": { "componentId": "row_template", "path": "/items" }
+        },
+        {
+          "id": "row_template",
+          "component": "Row",
+          "children": ["index_text", "item_text"]
+        },
+        {
+          "id": "index_text",
+          "component": "Text",
+          "text": { "@call": "@index", "args": { "offset": 1 } }
+        },
+        {
+          "id": "item_text",
+          "component": "Text",
+          "text": { "@path": "label" }
+        },
+        {
+          "id": "submit",
+          "component": "Button",
+          "child": "submit_label",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "submit",
+              "context": { "name": { "@path": "/name" } }
+            }
+          }
+        },
+        {
+          "id": "submit_label",
+          "component": "Text",
+          "text": "Submit"
+        }
+      ],
+      "dataModel": {
+        "greeting": "Hi ${/user}",
+        "user": "Ada",
+        "name": "",
+        "items": [{ "label": "One" }, { "label": "Two" }]
+      }
+    }
+  }
+]

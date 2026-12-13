@@ -1,0 +1,93 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "booking-form",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        { "id": "root", "component": "Card", "child": "body" },
+        { "id": "body", "component": "Column", "children": ["title", "hint", "name", "date", "seating", "notes", "submit"] },
+        { "id": "title", "component": "Text", "text": "## Book a table" },
+        { "id": "hint", "component": "Text", "text": { "@path": "/restaurantName" }, "variant": "caption" },
+        {
+          "id": "name",
+          "component": "TextField",
+          "label": "Name",
+          "value": { "@path": "/form/name" },
+          "placeholder": "Your name",
+          "variant": "shortText",
+          "@checks": [
+            {
+              "condition": { "@call": "required", "args": { "value": { "@path": "/form/name" } } },
+              "message": "Please tell us your name."
+            }
+          ]
+        },
+        {
+          "id": "date",
+          "component": "DateTimeInput",
+          "label": "Date and time",
+          "value": { "@path": "/form/when" },
+          "enableDate": true,
+          "enableTime": true,
+          "@checks": [
+            {
+              "condition": { "@call": "required", "args": { "value": { "@path": "/form/when" } } },
+              "message": "Pick a date and time."
+            }
+          ]
+        },
+        {
+          "id": "seating",
+          "component": "ChoicePicker",
+          "label": "Seating",
+          "options": [
+            { "value": "window", "label": "Window" },
+            { "value": "bar", "label": "Bar" },
+            { "value": "patio", "label": "Patio" }
+          ],
+          "value": { "@path": "/form/seating" },
+          "variant": "mutuallyExclusive",
+          "displayStyle": "chips"
+        },
+        {
+          "id": "notes",
+          "component": "TextField",
+          "label": "Notes",
+          "value": { "@path": "/form/notes" },
+          "placeholder": "Allergies, occasions...",
+          "variant": "longText"
+        },
+        {
+          "id": "submit",
+          "component": "Button",
+          "child": "submit_label",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "booking_submitted",
+              "context": {
+                "restaurantName": { "@path": "/restaurantName" },
+                "name": { "@path": "/form/name" },
+                "when": { "@path": "/form/when" },
+                "seating": { "@path": "/form/seating" },
+                "notes": { "@path": "/form/notes" }
+              }
+            }
+          },
+          "@checks": [
+            {
+              "condition": { "@call": "required", "args": { "value": { "@path": "/form/name" } } },
+              "message": "Please tell us your name."
+            }
+          ]
+        },
+        { "id": "submit_label", "component": "Text", "text": "Confirm booking" }
+      ],
+      "dataModel": {
+        "restaurantName": "Xi'an Famous Foods",
+        "form": { "name": "", "when": "", "seating": "patio", "notes": "" }
+      }
+    }
+  }
+]

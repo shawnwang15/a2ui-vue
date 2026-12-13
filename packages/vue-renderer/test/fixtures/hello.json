@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "main",
+    "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "components": [
+      {
+        "id": "root",
+        "component": "Text",
+        "text": { "@path": "/title" }
+      }
+    ],
+    "dataModel": {
+      "title": "Hello"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "restaurant-detail",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        { "id": "root", "component": "Card", "child": "body" },
+        { "id": "body", "component": "Column", "children": ["photo", "name", "meta", "review", "actions"] },
+        { "id": "photo", "component": "Image", "url": "https://picsum.photos/seed/xian-noodles/960/480", "description": "Xi'an Famous Foods", "fit": "cover" },
+        { "id": "name", "component": "Text", "text": "## Xi'an Famous Foods" },
+        { "id": "meta", "component": "Text", "text": "★★★★☆ · Szechuan · 81 St Marks Pl, New York, NY 10003", "variant": "caption" },
+        { "id": "review", "component": "Text", "text": "Spicy and savory hand-pulled noodles, ordered at the counter and eaten at communal tables. [Website](https://www.xianfoods.com/)" },
+        { "id": "actions", "component": "Row", "children": ["back", "book"] },
+        { "id": "back", "component": "Button", "child": "back_label", "variant": "borderless", "action": { "event": { "name": "back_to_results" } } },
+        { "id": "back_label", "component": "Text", "text": "Back" },
+        {
+          "id": "book",
+          "component": "Button",
+          "child": "book_label",
+          "variant": "primary",
+          "action": {
+            "event": {
+              "name": "book_restaurant",
+              "context": { "restaurantId": "r1", "restaurantName": "Xi'an Famous Foods" }
+            }
+          }
+        },
+        { "id": "book_label", "component": "Text", "text": "Book a table" }
+      ]
+    }
+  }
+]

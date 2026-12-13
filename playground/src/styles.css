@@ -1,0 +1,258 @@
+:root {
+  color-scheme: light dark;
+  --page-bg: #f7f7fb;
+  --page-fg: #1f2430;
+  --page-muted: #6b7280;
+  --page-border: #d9dce5;
+  --page-accent: #6a6dcd;
+  --page-surface: #ffffff;
+  --page-code: #eef0f6;
+  --page-danger: #d92d20;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #15171c;
+    --page-fg: #e6e8ee;
+    --page-muted: #9aa1b1;
+    --page-border: #2c303a;
+    --page-surface: #1c1f26;
+    --page-code: #22262f;
+    --page-danger: #f97066;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--page-border);
+  background: var(--page-surface);
+}
+
+.topbar__brand {
+  margin-right: auto;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tabs__tab,
+.topbar__clear,
+.button,
+.segmented__option {
+  padding: 6px 12px;
+  border: 1px solid var(--page-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs__tab--active,
+.segmented__option--active {
+  background: var(--page-accent);
+  border-color: var(--page-accent);
+  color: #fff;
+}
+
+.button:disabled,
+.topbar__clear:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) minmax(280px, 380px);
+  min-height: 0;
+}
+
+.controls,
+.preview,
+.panel {
+  padding: 16px;
+  overflow: auto;
+}
+
+.controls,
+.panel {
+  border-right: 1px solid var(--page-border);
+}
+
+.panel {
+  border-right: 0;
+  border-left: 1px solid var(--page-border);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .controls,
+  .panel {
+    border: 0;
+    border-bottom: 1px solid var(--page-border);
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.page__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.page__heading {
+  margin: 0;
+  font-size: 14px;
+  color: var(--page-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.page__intro {
+  margin: 0;
+  color: var(--page-muted);
+}
+
+.page__section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.page__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.page__problem {
+  margin: 0;
+  color: var(--page-danger);
+}
+
+.page__code {
+  width: 100%;
+  min-height: 260px;
+  padding: 12px;
+  border: 1px solid var(--page-border);
+  border-radius: 6px;
+  background: var(--page-code);
+  color: inherit;
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+  resize: vertical;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list__item {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--page-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list__item--active {
+  border-color: var(--page-accent);
+  color: var(--page-accent);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field__radio {
+  margin-right: 8px;
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--page-muted);
+  font-style: italic;
+}
+
+.panel__heading {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--page-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.log,
+.problems {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 12px/1.5 ui-monospace, Consolas, monospace;
+  word-break: break-word;
+}
+
+.problems {
+  color: var(--page-danger);
+}
