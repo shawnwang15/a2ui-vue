@@ -1,8 +1,10 @@
 import { createApp } from 'vue'
 import { basicCatalog, createA2ui, createVueCatalog } from 'a2ui-vue'
+import 'material-icons/iconfont/filled.css'
 import App from './App.vue'
 import { EXTRA_CATALOG_ID, vueBadge } from './badge'
 import { push } from './log'
+import './styles.css'
 
 const app = createApp(App)
 app.use(

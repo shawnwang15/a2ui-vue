@@ -155,6 +155,7 @@ a2ui-vue/
 | `pnpm run test`            | 运行渲染器测试                                |
 | `pnpm run dev:playground`  | 启动 playground，直接运行库源码               |
 | `pnpm run dev:gallery`     | 启动画廊示例                                  |
+| `pnpm run sync:official-examples` | 刷新官方 Basic Catalog v1.0 画廊示例     |
 | `pnpm run dev:restaurant`  | 启动餐厅查找 shell                            |
 | `pnpm run dev:agent`       | 启动餐厅查找 Agent                            |
 | `pnpm run build:doc`       | 构建 VitePress 文档站                         |
@@ -163,7 +164,7 @@ a2ui-vue/
 
 | 示例             | 说明                                                                     |
 | ---------------- | ------------------------------------------------------------------------ |
-| **组件画廊**     | 官方全部组件，外加一个自定义组件。静态消息，不需要 Agent                  |
+| **组件画廊**     | 官方 43 个 Basic Catalog v1.0 示例、全部官方组件，外加一个自定义组件。静态消息，不需要 Agent |
 | **餐厅查找**     | Agent 和 Vue shell 通过标准 A2A + A2UI 1.0 扩展通信；不配模型也能跑通     |
 
 ## 从 0.9 迁移

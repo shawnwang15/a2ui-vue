@@ -69,6 +69,9 @@ importers:
       a2ui-vue:
         specifier: workspace:*
         version: link:../packages/vue-renderer
+      material-icons:
+        specifier: 1.13.14
+        version: 1.13.14
       vue:
         specifier: ^3.5.27
         version: 3.5.30(typescript@5.9.3)
@@ -131,6 +134,9 @@ importers:
       a2ui-vue:
         specifier: workspace:*
         version: link:../../../packages/vue-renderer
+      material-icons:
+        specifier: 1.13.14
+        version: 1.13.14
       vue:
         specifier: ^3.5.27
         version: 3.5.30(typescript@5.9.3)
@@ -1827,6 +1833,9 @@ packages:
   markdown-it@14.3.3:
     resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
     hasBin: true
+
+  material-icons@1.13.14:
+    resolution: {integrity: sha512-kZOfc7xCC0rAT8Q3DQixYAeT+tBqZnxkseQtp2bxBxz7q5pMAC+wmit7vJn1g/l7wRU+HEPq23gER4iPjGs5Cg==}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -4193,6 +4202,8 @@ snapshots:
       mdurl: 2.0.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
+
+  material-icons@1.13.14: {}
 
   math-intrinsics@1.1.0: {}
 

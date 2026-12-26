@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { A2UI_CONTEXT_KEY, injectBasicCatalogStyles, installMarkdown } from 'a2ui-vue'
+import 'material-icons/iconfont/filled.css'
 import App from './App.vue'
 import { runtimeContext, startRuntime } from './runtime'
 import './styles.css'

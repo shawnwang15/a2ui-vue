@@ -38,7 +38,7 @@ open(EXAMPLES[0])
         <h2 class="gallery__heading">{{ group }}</h2>
         <button
           v-for="example in list"
-          :key="example.title"
+          :key="`${example.group}/${example.title}`"
           class="gallery__item"
           :class="{ 'gallery__item--active': selected === example }"
           @click="open(example)"
@@ -50,7 +50,10 @@ open(EXAMPLES[0])
 
     <main class="gallery__stage">
       <header class="gallery__toolbar">
-        <strong>{{ selected.title }}</strong>
+        <div class="gallery__heading-block">
+          <strong>{{ selected.title }}</strong>
+          <p v-if="selected.description" class="gallery__description">{{ selected.description }}</p>
+        </div>
         <label class="gallery__toggle">
           <input v-model="showSource" type="checkbox" />
           Show messages
@@ -78,8 +81,9 @@ open(EXAMPLES[0])
 <style scoped>
 .gallery {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 320px;
-  min-height: 100vh;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .gallery__nav,
@@ -145,9 +149,20 @@ open(EXAMPLES[0])
 
 .gallery__toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 16px;
   margin-bottom: 16px;
+}
+
+.gallery__heading-block {
+  min-width: 0;
+}
+
+.gallery__description {
+  margin: 6px 0 0;
+  opacity: 0.7;
+  font-size: 14px;
 }
 
 .gallery__toggle {
@@ -165,7 +180,8 @@ open(EXAMPLES[0])
 }
 
 .gallery__surface {
-  max-width: 720px;
+  width: 100%;
+  max-width: 600px;
 }
 
 .gallery__log {
@@ -182,6 +198,15 @@ open(EXAMPLES[0])
 @media (max-width: 1000px) {
   .gallery {
     grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .gallery__nav,
+  .gallery__stage,
+  .gallery__log-panel {
+    overflow: visible;
   }
 
   .gallery__nav,

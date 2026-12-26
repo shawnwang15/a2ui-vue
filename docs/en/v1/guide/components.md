@@ -15,6 +15,9 @@ They look and behave exactly as in the official Lit, React and Angular renderers
 The catalog also provides the functions a binding can call: `formatString`, `formatNumber`, `formatDate`,
 `openUrl`, the validators (`required`, `regex`, `length`, ...) and the boolean combinators.
 
+`Icon` needs a Material icon font on the page. Load `material-icons/iconfont/filled.css`, or a Material Icons /
+Material Symbols stylesheet, in the application. See [Getting started](/en/v1/guide/getting-started#load-the-icon-font).
+
 ## Replace a component with a Vue component
 
 A component of the catalog is an API (a name and a schema) plus an implementation. `defineVueComponent` pairs the

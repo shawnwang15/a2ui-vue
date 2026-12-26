@@ -120,6 +120,7 @@ export function load(payload: unknown): readonly RendererErrorMessage[] {
 export function clearSurfaces(): void {
   client.value?.clearSurfaces()
   lastPayload = undefined
+  errors.value = []
 }
 
 /** The runtime the a2ui-vue components read through `useA2ui()`. */

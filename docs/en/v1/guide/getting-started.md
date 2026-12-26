@@ -66,6 +66,23 @@ client.processMessages([
 `surfaces` lists every surface the agent created, in that order. `<A2uiSurface>` renders one of them and follows its
 changes, so there is nothing to refresh by hand.
 
+## Load the icon font
+
+The official `Icon` component draws each name as a Material Icons ligature. a2ui-vue does not bundle that font: load
+it in the application, or icons appear as words such as `check` and overlap nearby text.
+
+```bash
+npm install material-icons
+```
+
+```ts
+// main.ts
+import 'material-icons/iconfont/filled.css'
+```
+
+A Google Fonts stylesheet for Material Icons or Material Symbols works as well. The playground and the gallery sample
+already import the local font.
+
 ## Feed messages from an agent
 
 `client.processMessages()` takes one message, an array of messages, or `{ "messages": [...] }`. It applies them at once

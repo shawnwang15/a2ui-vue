@@ -13,6 +13,9 @@ a2ui-vue 默认渲染官方 basic catalog：[A2UI 规范](https://a2ui.org/speci
 
 catalog 还提供绑定可以调用的函数：`formatString`、`formatNumber`、`formatDate`、`openUrl`，校验函数（`required`、`regex`、`length` 等）以及布尔组合函数。
 
+`Icon` 需要页面上有 Material 图标字体。请在应用中加载 `material-icons/iconfont/filled.css`，或 Material Icons / Material Symbols
+样式表。详见[快速上手](/v1/guide/getting-started#加载图标字体)。
+
 ## 用 Vue 组件替换官方组件
 
 catalog 里的一个组件由两部分组成：API（名称和 schema）和实现。`defineVueComponent` 把官方 API 和一个 Vue 组件配对，Agent 发来的消息不需要任何变化：

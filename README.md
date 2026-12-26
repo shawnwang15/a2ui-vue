@@ -158,6 +158,7 @@ a2ui-vue/
 | `pnpm run test`      | Run the renderer's tests                                           |
 | `pnpm run dev:playground` | Start the playground, running the library from source         |
 | `pnpm run dev:gallery`    | Start the gallery sample                                       |
+| `pnpm run sync:official-examples` | Refresh the official Basic Catalog v1.0 gallery examples |
 | `pnpm run dev:restaurant` | Start the restaurant finder shell                              |
 | `pnpm run dev:agent`      | Start the restaurant finder agent                              |
 | `pnpm run build:doc` | Build the VitePress documentation site                             |
@@ -166,7 +167,7 @@ a2ui-vue/
 
 | Sample               | Description                                                                            |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| **Component gallery**| Every official component, plus a custom one. Static messages, no agent needed            |
+| **Component gallery**| The 43 official Basic Catalog v1.0 examples, every official component, plus a custom one. Static messages, no agent needed |
 | **Restaurant finder**| An agent and a Vue shell talking standard A2A with the A2UI 1.0 extension; runs with no model |
 
 ## Migrating from 0.9

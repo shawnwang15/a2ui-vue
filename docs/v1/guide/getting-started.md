@@ -63,6 +63,21 @@ client.processMessages([
 
 `surfaces` 按 Agent 创建的顺序列出每一个 surface。`<A2uiSurface>` 渲染其中一个，并自动跟随它的变化，不需要手动刷新。
 
+## 加载图标字体
+
+官方 `Icon` 组件把每个名称画成 Material Icons 连字。a2ui-vue 不打包这份字体：请在应用里自行加载，否则图标会显示成 `check` 这类单词，并压住旁边的文字。
+
+```bash
+npm install material-icons
+```
+
+```ts
+// main.ts
+import 'material-icons/iconfont/filled.css'
+```
+
+也可以改用 Google Fonts 上的 Material Icons 或 Material Symbols 样式表。playground 和画廊示例已经引入了本地字体。
+
 ## 接收 Agent 的消息
 
 `client.processMessages()` 接受一条消息、一个消息数组，或者 `{ "messages": [...] }`。它会立即应用这些消息，并返回被渲染器拒绝的那几条，所以

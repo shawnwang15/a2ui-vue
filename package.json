@@ -10,6 +10,7 @@
     "test": "pnpm --filter a2ui-vue test",
     "dev:playground": "pnpm --filter a2ui-vue-playground dev",
     "dev:gallery": "node scripts/dev-sample.mjs gallery",
+    "sync:official-examples": "node scripts/sync-official-examples.mjs",
     "dev:restaurant": "node scripts/dev-sample.mjs restaurant",
     "dev:agent": "pnpm --filter @a2ui/agent-restaurant-finder dev",
     "build:doc": "pnpm --filter a2ui-vue-docs build"
