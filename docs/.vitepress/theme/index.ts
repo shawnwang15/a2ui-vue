@@ -1,22 +1,28 @@
-import { h } from 'vue'
 import type { Theme } from 'vitepress'
-import DefaultTheme from 'vitepress/theme'
-import { createA2ui } from 'a2ui-vue'
+import { defineAsyncComponent } from 'vue'
+import DefaultTheme from 'vitepress/theme-without-fonts'
+import '@fontsource-variable/manrope'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/jetbrains-mono'
+import 'material-icons/iconfont/filled.css'
 import './custom.css'
-import Demo from 'vitepress-theme-demoblock/dist/client/components/Demo.vue'
-import DemoBlock from 'vitepress-theme-demoblock/dist/client/components/DemoBlock.vue'
-import 'vitepress-theme-demoblock/dist/theme/styles/index.css'
-import LiveDemo from './components/LiveDemo.vue'
-import { record } from './outbound'
+import Layout from './Layout.vue'
+import HomePage from './components/HomePage.vue'
+import PackageInstall from './components/PackageInstall.vue'
 
 export default {
   extends: DefaultTheme,
-  Layout: () => h(DefaultTheme.Layout, null, {}),
+  Layout,
   enhanceApp({ app }) {
-    app.component('Demo', Demo)
-    app.component('DemoBlock', DemoBlock)
-    app.component('LiveDemo', LiveDemo)
-    // One runtime for every embedded demo; what the renderer sends back goes to the demos' logs.
-    app.use(createA2ui({ onOutbound: record }))
+    app.component('HomePage', HomePage)
+    app.component(
+      'ExampleViewer',
+      defineAsyncComponent(() => import('./components/ExampleViewer.vue')),
+    )
+    app.component(
+      'ExamplesPage',
+      defineAsyncComponent(() => import('./components/ExamplesPage.vue')),
+    )
+    app.component('PackageInstall', PackageInstall)
   },
 } satisfies Theme

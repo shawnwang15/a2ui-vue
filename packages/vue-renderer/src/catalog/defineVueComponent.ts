@@ -1,5 +1,4 @@
 import type { ComponentApi } from '@a2ui/web_core'
-import type { z } from 'zod'
 import { markRaw, type Component } from 'vue'
 import { A2uiVueHostElement } from '../host/hostElement'
 
@@ -16,7 +15,7 @@ export type VueHostDisplay = 'block' | 'flex' | 'contents'
  * so a Lit `Row` or `Card` can create its `<a2ui-vue-*>` host element like any
  * other; a2ui-vue then teleports the Vue component into that host.
  */
-export interface VueComponentImplementation<Schema extends z.ZodTypeAny = z.ZodTypeAny>
+export interface VueComponentImplementation<Schema extends ComponentApi['schema'] = ComponentApi['schema']>
   extends ComponentApi<Schema> {
   readonly tagName: string
   readonly element: CustomElementConstructor

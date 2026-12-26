@@ -6,7 +6,6 @@ packages:
 
 allowBuilds:
   esbuild: true
-  vitepress-theme-demoblock: true
   vue-demi: true
 
 minimumReleaseAgeExclude:
@@ -16,4 +15,3 @@ minimumReleaseAgeExclude:
 
 onlyBuiltDependencies:
   - esbuild
-  - vitepress-theme-demoblock

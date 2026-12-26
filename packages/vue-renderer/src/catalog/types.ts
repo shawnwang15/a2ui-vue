@@ -1,5 +1,4 @@
 import type { ComponentApi, InferredComponentApiSchemaType, ResolveA2uiProps } from '@a2ui/web_core'
-import type { z } from 'zod'
 
 /**
  * The props a Vue component receives for a component API: resolved values, a
@@ -14,4 +13,4 @@ export type A2uiComponentProps<Api extends ComponentApi = ComponentApi> = Resolv
 >
 
 /** Any entry a renderer catalog can hold: an official custom element or a Vue implementation. */
-export type A2uiCatalogComponent = ComponentApi<z.ZodTypeAny>
+export type A2uiCatalogComponent = ComponentApi

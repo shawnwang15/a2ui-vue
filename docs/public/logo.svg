@@ -1,58 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <defs>
-    <linearGradient id="a2ui-inner-v" x1="64" y1="10" x2="64" y2="74" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#4338ca"/>
+    <linearGradient id="a1-l" x1="12" y1="5" x2="3.5" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b6e54"/>
+      <stop offset="1" stop-color="#22c594"/>
     </linearGradient>
-    <radialGradient id="a2ui-glow" cx="64" cy="44" r="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.26"/>
-      <stop offset="45%" stop-color="#6366f1" stop-opacity="0.12"/>
-      <stop offset="75%" stop-color="#059669" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="a2ui-soft-glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="1.6" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <linearGradient id="a1-r" x1="20" y1="27" x2="28.5" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b6e54"/>
+      <stop offset="1" stop-color="#22c594"/>
+    </linearGradient>
+    <linearGradient id="a1-m" x1="10" y1="4" x2="21.5" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8ef5d4"/>
+      <stop offset="0.5" stop-color="#2fd6a4"/>
+      <stop offset="1" stop-color="#149e76"/>
+    </linearGradient>
+    <linearGradient id="a1-bar" x1="5.5" y1="19.4" x2="15.5" y2="19.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffad85"/>
+      <stop offset="1" stop-color="#ea6737"/>
+    </linearGradient>
   </defs>
-
-  <path fill="#059669" d="M78.8 10 64 35.6 49.2 10H12.8l51.2 97.6L115.2 10H78.8z"/>
-  <path fill="url(#a2ui-inner-v)" d="M64 73.4 98.5 10h-18.7L64 50.5 48.2 10H29.5L64 73.4z"/>
-
-  <ellipse cx="64" cy="44" rx="36" ry="28" fill="url(#a2ui-glow)"/>
-
-  <g filter="url(#a2ui-soft-glow)" stroke="#a5b4fc" stroke-width="1.1" stroke-linecap="round" opacity="0.88">
-    <path d="M64 24 L83 33 L83 55 L64 64 L45 55 L45 33 Z"/>
-    <path d="M64 24 L64 38.5"/>
-    <path d="M83 33 L70 38.5"/>
-    <path d="M83 55 L70 49.5"/>
-    <path d="M64 64 L64 49.5"/>
-    <path d="M45 55 L58 49.5"/>
-    <path d="M45 33 L58 38.5"/>
-    <path d="M32 44 H46"/>
-    <path d="M82 44 H96"/>
-    <path d="M32 44 L28 40"/>
-    <path d="M32 44 L28 48"/>
-    <path d="M96 44 L100 40"/>
-    <path d="M96 44 L100 48"/>
-  </g>
-
-  <g filter="url(#a2ui-soft-glow)">
-    <circle cx="64" cy="24" r="2.2" fill="#c7d2fe"/>
-    <circle cx="83" cy="33" r="2" fill="#818cf8"/>
-    <circle cx="83" cy="55" r="2" fill="#818cf8"/>
-    <circle cx="64" cy="64" r="2.2" fill="#c7d2fe"/>
-    <circle cx="45" cy="55" r="2" fill="#818cf8"/>
-    <circle cx="45" cy="33" r="2" fill="#818cf8"/>
-    <circle cx="28" cy="40" r="1.5" fill="#0891b2" opacity="0.95"/>
-    <circle cx="28" cy="48" r="1.5" fill="#0891b2" opacity="0.95"/>
-    <circle cx="100" cy="40" r="1.5" fill="#0891b2" opacity="0.95"/>
-    <circle cx="100" cy="48" r="1.5" fill="#0891b2" opacity="0.95"/>
-  </g>
-
-  <rect x="46" y="38.5" width="36" height="13" rx="2.4" fill="#312e81" stroke="#6366f1" stroke-width="0.9" filter="url(#a2ui-soft-glow)"/>
-  <text x="64" y="47.2" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="6.6" font-weight="700" letter-spacing="0.4" fill="#ffffff">A2UI</text>
+  <path d="M9.7 4L13.3 7L6.55 27.24Q6.3 28 5.5 28H2.5Q1.7 28 1.95 27.24Z" fill="url(#a1-l)"/>
+  <path d="M7.4 17.6H16.5V21.2H6.2Q5.5 21.2 5.72 20.53L6.48 18.27Q6.7 17.6 7.4 17.6Z" fill="url(#a1-bar)"/>
+  <path d="M18.7 25L25.45 4.76Q25.7 4 26.5 4H29.5Q30.3 4 30.05 4.76L22.3 28Z" fill="url(#a1-r)"/>
+  <path d="M9.7 4H13.5Q14.3 4 14.55 4.76L22.3 28H18.5Q17.7 28 17.45 27.24Z" fill="url(#a1-m)"/>
+  <path d="M17.7 4H22.3Q23 4 22.78 4.67L20.22 12.33Q20 13 19.78 12.33L17.22 4.67Q17 4 17.7 4Z" fill="#179c77"/>
 </svg>

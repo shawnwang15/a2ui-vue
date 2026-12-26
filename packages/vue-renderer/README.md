@@ -15,8 +15,10 @@ into live components inside a Vue application.
 ## Install
 
 ```bash
-npm install a2ui-vue zod
+npm install a2ui-vue@1
 ```
+
+Rendering the built-in components needs no Zod. See [Notes](#notes) if you add components of your own.
 
 ## Quick start
 
@@ -31,7 +33,7 @@ const app = createApp(App)
 app.use(
   createA2ui({
     // Everything the renderer sends to the agent: actions, function calls, errors.
-    onOutbound: (message) => sendToAgent(message),
+    onOutbound: (message) => console.log(message),
   }),
 )
 
@@ -110,7 +112,7 @@ references. It never contains `@path` or `@call`; the component only renders.
 To add components of your own instead, give them a catalog of their own:
 
 ```ts
-import { z } from 'zod'
+import { z } from 'zod' // or 'zod/v3' if your app uses Zod 4
 import { componentId, extendCatalog } from 'a2ui-vue'
 
 export const catalog = extendCatalog(basicCatalog, {
@@ -141,7 +143,9 @@ app.use(
 
 - Requires Vue 3.5+ and speaks A2UI `1.0` only. Messages of an earlier version are rejected and reported through
   `onError`.
-- `zod` is a peer dependency. It is needed to write schemas for custom components.
+- Zod is only needed to write schemas for your own components or functions, and `@a2ui/web_core` expects Zod 3
+  schemas. Without Zod, install `zod@^3.25.76`. If your app already uses Zod 4, don't downgrade: import `z` from
+  `'zod/v3'` in the files that define A2UI components.
 - In an SSR application, render `<A2uiSurface>` inside `<ClientOnly>` (Nuxt) or on the client only: the official
   components are custom elements that exist in the browser alone.
 

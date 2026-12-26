@@ -54,10 +54,10 @@ AI Agent  ◄──(action、函数调用)──  a2ui-vue 渲染器
 ## 安装
 
 ```bash
-npm install a2ui-vue zod
+npm install a2ui-vue@1
 ```
 
-> **前置要求**：Vue 3.5+。`zod` 是 peer dependency，为自定义组件编写 schema 时需要。
+> **前置要求**：Vue 3.5+。渲染内置组件不需要 Zod。只有新增自己的组件或函数 Schema 时才需要 Zod 3（`npm install zod@^3.25.76`）；项目已在用 Zod 4 时无需降级，在定义组件的文件里写 `import { z } from 'zod/v3'` 即可。
 
 ## 快速接入
 
@@ -72,7 +72,7 @@ const app = createApp(App)
 app.use(
   createA2ui({
     // 渲染器发给 Agent 的所有消息：action、函数调用、错误。
-    onOutbound: (message) => sendToAgent(message),
+    onOutbound: (message) => console.log(message),
   }),
 )
 
@@ -121,13 +121,13 @@ export const catalog = extendCatalog(basicCatalog, {
 
 | 主题           | 链接                                                                                |
 | -------------- | ----------------------------------------------------------------------------------- |
-| 项目简介       | [文档：简介](https://shawnwang15.github.io/a2ui-vue/)                               |
+| 项目简介       | [文档：首页](https://shawnwang15.github.io/a2ui-vue/)                               |
 | 快速上手       | [文档：快速上手](https://shawnwang15.github.io/a2ui-vue/v1/guide/getting-started.html) |
-| 消息与 Surface | [文档：消息](https://shawnwang15.github.io/a2ui-vue/v1/guide/messages.html)         |
-| 组件与 Catalog | [文档：组件](https://shawnwang15.github.io/a2ui-vue/v1/guide/components.html)       |
-| 接入组件库     | [文档：适配器](https://shawnwang15.github.io/a2ui-vue/v1/guide/adapters.html)       |
-| 主题           | [文档：主题](https://shawnwang15.github.io/a2ui-vue/v1/guide/theming.html)          |
-| 餐厅查找示例   | [文档：示例](https://shawnwang15.github.io/a2ui-vue/v1/samples/restaurant-finder.html) |
+| 数据与交互     | [文档：数据与交互](https://shawnwang15.github.io/a2ui-vue/v1/guide/interactions.html) |
+| 连接 Agent     | [文档：连接 Agent](https://shawnwang15.github.io/a2ui-vue/v1/guide/connecting-agents.html) |
+| 定制组件与主题 | [文档：定制组件与主题](https://shawnwang15.github.io/a2ui-vue/v1/guide/customization.html) |
+| 交互示例       | [文档：示例](https://shawnwang15.github.io/a2ui-vue/v1/examples/)                   |
+| API            | [文档：API](https://shawnwang15.github.io/a2ui-vue/v1/api/)                         |
 
 ## Monorepo 结构
 

@@ -1,4 +1,11 @@
+---
+title: 从 0.9 迁移
+description: a2ui-vue 1.0 与 0.9 的 API 和协议对照。本页是归档说明，不在新手阅读路径中。
+---
+
 # 从 0.9 迁移
+
+这是一份归档说明。新用户请从 [快速上手](/v1/guide/getting-started) 开始。
 
 a2ui-vue 1.0 只支持 [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) 协议。它是一个新的渲染器，而不是 0.9 的升级版：协议部分改由官方 `@a2ui/web_core`
 承担，公开 API 也随之改变。仍需使用 A2UI 0.9 的项目请停留在 `a2ui-vue@0.9.x`。
@@ -35,7 +42,7 @@ A2UI 1.0 改变了 Agent 发送的消息，你的 Agent 也必须跟着改。
 
 ## 步骤
 
-1. 安装 `a2ui-vue@1` 和 `zod`。去掉样式表的导入：插件会注入 catalog 的样式。
+1. 安装 `a2ui-vue@1`。去掉样式表的导入：插件会注入 catalog 的样式。只有新增自己的组件类型时才需要 Zod，见[选择 Zod 版本](/v1/guide/customization#zod)。
 1. 把 `provideA2UI` 换成 `app.use(createA2ui({ onOutbound }))`，并传入出站处理函数：没有它，action 会被丢弃。
 1. 把 `A2UISurface` 改名为 `A2uiSurface`，并从 `useA2ui()` 获取 client。
 1. 用 `defineVueComponent` 和 `useA2uiComponent` 重写自定义组件。组件拿到的 props 和 0.9 binder 产出的解析结果是同一套。

@@ -1,145 +1,79 @@
+---
+title: Getting started
+chapter: '01 / 04'
+description: Render a booking card in Vue 3 and capture its button event without a server or model.
+---
+
 # Getting started
 
-a2ui-vue is a Vue 3 renderer for [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/). An agent describes a UI as
-JSON messages, and the renderer turns them into live components inside your application. The protocol itself is handled
-by the official [`@a2ui/web_core`](https://www.npmjs.com/package/@a2ui/web_core); a2ui-vue only renders.
+Click **Book**. Under **Events**, look for `book_restaurant` and the restaurant name. A single local JSON message builds the card. No agent or API key is involved.
 
-## Install
+<ClientOnly><ExampleViewer name="getting-started" /></ClientOnly>
 
-```bash
-npm install a2ui-vue zod
-```
+## 1. Prepare a Vue project {#install}
 
-Vue 3.5 or newer is required. `zod` is a peer dependency: you need it to write schemas for components of your own.
+Use **Vue 3.5+**. This guide targets A2UI **1.0**. Install `a2ui-vue` in your project root. To explore without installing anything, open [Examples](/en/v1/examples/).
 
-## Render a surface
+<PackageInstall />
 
-Install the runtime with the plugin. It creates one client per application, registers the official basic catalog and
-injects the catalog's styles.
+Rendering the built-in components needs no extra Zod install. You only need it when you add component types of your own; see [Customizing the UI](/en/v1/guide/customization#catalog).
 
-```ts
-// main.ts
-import { createApp } from 'vue'
-import { createA2ui } from 'a2ui-vue'
-import App from './App.vue'
+## 2. Replace App.vue {#first-surface}
 
-const app = createApp(App)
+In a fresh project, replace `src/App.vue` with the following component. In an existing app, mount it as a separate component. You don't need to change the entry point.
 
-app.use(
-  createA2ui({
-    // Everything the renderer sends to the agent: actions, function calls, errors.
-    onOutbound: (message) => sendToAgent(message),
-  }),
-)
-
-app.mount('#app')
-```
-
-```vue
-<!-- App.vue -->
+```vue [App.vue]
 <script setup lang="ts">
-import { A2uiSurface, useA2ui } from 'a2ui-vue'
+import { onUnmounted, shallowRef } from 'vue'
+import {
+  A2uiSurface, BASIC_CATALOG_ID, createA2uiClient,
+  type A2uiOutboundMessage,
+} from 'a2ui-vue'
 
-const { client, surfaces } = useA2ui()
+const last = shallowRef<A2uiOutboundMessage>()
+const client = createA2uiClient({
+  onOutbound(message) { last.value = message },
+})
 
-// Messages from the agent, exactly as they arrived.
-client.processMessages([
-  {
-    version: '1.0',
-    createSurface: {
-      surfaceId: 'main',
-      catalogId: 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
-      components: [{ id: 'root', component: 'Text', text: { '@path': '/title' } }],
-      dataModel: { title: 'Hello from the agent' },
-    },
+client.processMessages({
+  version: '1.0',
+  createSurface: {
+    surfaceId: 'dinner',
+    catalogId: BASIC_CATALOG_ID,
+    components: [
+      { id: 'root', component: 'Card', child: 'column' },
+      { id: 'column', component: 'Column', children: ['name', 'book'] },
+      { id: 'name', component: 'Text', text: { '@path': '/name' } },
+      {
+        id: 'book', component: 'Button', child: 'book_label', variant: 'primary',
+        action: { event: {
+          name: 'book_restaurant',
+          context: { restaurantName: { '@path': '/name' } },
+        } },
+      },
+      { id: 'book_label', component: 'Text', text: 'Book' },
+    ],
+    dataModel: { name: 'Lakeside' },
   },
-])
+})
+
+onUnmounted(() => client.dispose())
 </script>
 
 <template>
-  <A2uiSurface v-for="surface in surfaces" :key="surface.id" :surface-id="surface.id" />
+  <A2uiSurface :client="client" surface-id="dinner" />
+  <pre v-if="last">{{ last }}</pre>
 </template>
 ```
 
-<ClientOnly><LiveDemo name="hello" /></ClientOnly>
+Start the Vue dev server. Click **Book** and look below the card for an event with `action.context.restaurantName` set to `Lakeside`. Nothing is sent over the network.
 
-`surfaces` lists every surface the agent created, in that order. `<A2uiSurface>` renders one of them and follows its
-changes, so there is nothing to refresh by hand.
+## 3. Change one value {#change}
 
-## Load the icon font
+Change `dataModel.name` to `Ocean Café`, save, then click **Book** again. Both the card and the event now use the new name.
 
-The official `Icon` component draws each name as a Material Icons ligature. a2ui-vue does not bundle that font: load
-it in the application, or icons appear as words such as `check` and overlap nearby text.
+- `createSurface` creates a region of UI. Its `surfaceId` must match the `surface-id` in your template.
+- `root` starts the component tree. Follow `child` and `children` to find the text and button.
+- Both `@path` expressions read `/name`. One displays it; the other supplies the event context when you click.
 
-```bash
-npm install material-icons
-```
-
-```ts
-// main.ts
-import 'material-icons/iconfont/filled.css'
-```
-
-A Google Fonts stylesheet for Material Icons or Material Symbols works as well. The playground and the gallery sample
-already import the local font.
-
-## Feed messages from an agent
-
-`client.processMessages()` takes one message, an array of messages, or `{ "messages": [...] }`. It applies them at once
-and returns the ones the renderer rejected, so nothing an agent sends can throw in your application:
-
-```ts
-const rejected = client.processMessages(payload)
-for (const error of rejected) {
-  console.warn(error.error.code, error.error.message)
-}
-```
-
-How you receive the messages is up to you: HTTP, WebSocket, SSE or A2A. The renderer has no transport of its own. The
-[restaurant finder sample](/en/v1/samples/restaurant-finder) shows the A2A case.
-
-## Send things back to the agent
-
-Whatever the renderer emits goes to the `onOutbound` handler you pass to `createA2ui`: the actions a user triggers, the
-function calls only the agent can answer, the results of functions the agent asked the renderer to run, and errors.
-Forward them to your agent over the same channel the messages came from.
-
-Without an `onOutbound` handler nothing leaves the renderer: actions are dropped, a function the renderer does not
-implement fails locally, and the result of a `callRendererFunction` never reaches the agent (the renderer warns once in
-the console when that happens).
-
-## Tell the agent what you support
-
-An agent writes against the catalogs you hold. `client.getRendererCapabilities()` names them, keyed by protocol
-version:
-
-```ts
-// { '1.0': { supportedCatalogIds: ['https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'] } }
-const capabilities = client.getRendererCapabilities()
-```
-
-Send it with your requests. Over A2A it travels as `metadata.a2uiRendererCapabilities` on each message, as the
-[A2UI extension](https://a2ui.org/specification/v1.0-a2ui-extension-specification/) describes.
-
-## Sync the data model back to the agent
-
-An agent asks for a surface's data model with `sendDataModel: true` on `createSurface`. From then on every message the
-renderer sends it, whether an action, a function result, an error or the user's text, carries `a2uiRendererDataModel`.
-`client.getRendererMetadata()` returns both metadata entries at once:
-
-```ts
-// { a2uiRendererCapabilities: {...}, a2uiRendererDataModel?: { version: '1.0', surfaces: { form: {...} } } }
-const metadata = client.getRendererMetadata()
-```
-
-- While no surface sets `sendDataModel`, only `a2uiRendererCapabilities` is there.
-- The result is a snapshot. In `onOutbound`, call it before the first `await`: the agent reads it as the state at the
-  time of the message.
-- A data model may only reach the agent that created its surface. When several agents share one client, pass the
-  receiving agent's surfaces: `client.getRendererMetadata({ surfaceIds })`.
-
-## Where to go next
-
-- [Messages and surfaces](/en/v1/guide/messages): what an agent can send and what the renderer does with it
-- [Components, catalogs and theming](/en/v1/guide/components): how to replace a component with your own
-- [Restaurant finder sample](/en/v1/samples/restaurant-finder): an agent and a Vue shell over A2A
+This component owns its client and disposes it on unmount. For shared state across pages, use the [application plugin](/en/v1/api/#plugin).

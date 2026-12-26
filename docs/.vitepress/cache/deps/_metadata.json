@@ -1,73 +1,88 @@
 {
-  "hash": "113cfc70",
-  "configHash": "2d03fe0c",
+  "hash": "2783be6b",
+  "configHash": "d0afd0ef",
   "lockfileHash": "cab04374",
-  "browserHash": "dfc1e58e",
+  "browserHash": "c22ea42b",
   "optimized": {
     "vue": {
       "src": "../../../../node_modules/.pnpm/vue@3.5.30_typescript@5.9.3/node_modules/vue/dist/vue.runtime.esm-bundler.js",
       "file": "vue.js",
-      "fileHash": "a8da916d",
+      "fileHash": "5c8c2fdc",
       "needsInterop": false
     },
     "vitepress > @vue/devtools-api": {
       "src": "../../../../node_modules/.pnpm/@vue+devtools-api@7.7.9/node_modules/@vue/devtools-api/dist/index.js",
       "file": "vitepress___@vue_devtools-api.js",
-      "fileHash": "40abc316",
+      "fileHash": "5c17efac",
       "needsInterop": false
     },
     "vitepress > @vueuse/core": {
       "src": "../../../../node_modules/.pnpm/@vueuse+core@12.8.2_typescript@5.9.3/node_modules/@vueuse/core/index.mjs",
       "file": "vitepress___@vueuse_core.js",
-      "fileHash": "8dac8a65",
+      "fileHash": "9f2e353d",
       "needsInterop": false
     },
-    "markdown-it": {
-      "src": "../../../../node_modules/.pnpm/markdown-it@14.1.1/node_modules/markdown-it/index.mjs",
-      "file": "markdown-it.js",
-      "fileHash": "b017fb99",
+    "vitepress > @vueuse/integrations/useFocusTrap": {
+      "src": "../../../../node_modules/.pnpm/@vueuse+integrations@12.8.2_e93a2f3752a31cdaf1544453fe94dd44/node_modules/@vueuse/integrations/useFocusTrap.mjs",
+      "file": "vitepress___@vueuse_integrations_useFocusTrap.js",
+      "fileHash": "1d9f5aee",
       "needsInterop": false
     },
-    "zod": {
-      "src": "../../../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/index.js",
-      "file": "zod.js",
-      "fileHash": "c1768654",
+    "vitepress > mark.js/src/vanilla.js": {
+      "src": "../../../../node_modules/.pnpm/mark.js@8.11.1/node_modules/mark.js/src/vanilla.js",
+      "file": "vitepress___mark__js_src_vanilla__js.js",
+      "fileHash": "2dcad08a",
       "needsInterop": false
     },
-    "dompurify": {
-      "src": "../../../../node_modules/.pnpm/dompurify@3.3.3/node_modules/dompurify/dist/purify.es.mjs",
-      "file": "dompurify.js",
-      "fileHash": "0db0b371",
+    "vitepress > minisearch": {
+      "src": "../../../../node_modules/.pnpm/minisearch@7.2.0/node_modules/minisearch/dist/es/index.js",
+      "file": "vitepress___minisearch.js",
+      "fileHash": "17ecb5df",
       "needsInterop": false
     },
-    "@preact/signals-core": {
-      "src": "../../../../node_modules/.pnpm/@preact+signals-core@1.14.0/node_modules/@preact/signals-core/dist/signals-core.module.js",
-      "file": "@preact_signals-core.js",
-      "fileHash": "98568e90",
+    "@a2ui/web_core": {
+      "src": "../../../../node_modules/.pnpm/@a2ui+web_core@0.18.0/node_modules/@a2ui/web_core/src/index.js",
+      "file": "@a2ui_web_core.js",
+      "fileHash": "22862c26",
       "needsInterop": false
     },
-    "zod-to-json-schema": {
-      "src": "../../../../node_modules/.pnpm/zod-to-json-schema@3.25.1_zod@3.25.76/node_modules/zod-to-json-schema/dist/esm/index.js",
-      "file": "zod-to-json-schema.js",
-      "fileHash": "f110c06b",
+    "@a2ui/web_core/v1_0": {
+      "src": "../../../../node_modules/.pnpm/@a2ui+web_core@0.18.0/node_modules/@a2ui/web_core/src/v1_0/index.js",
+      "file": "@a2ui_web_core_v1_0.js",
+      "fileHash": "5a64ed7f",
       "needsInterop": false
     },
-    "date-fns": {
-      "src": "../../../../node_modules/.pnpm/date-fns@4.4.0/node_modules/date-fns/index.js",
-      "file": "date-fns.js",
-      "fileHash": "8db6d721",
+    "@a2ui/web_core/universal/host": {
+      "src": "../../../../node_modules/.pnpm/@a2ui+web_core@0.18.0/node_modules/@a2ui/web_core/src/universal/host.js",
+      "file": "@a2ui_web_core_universal_host.js",
+      "fileHash": "9034f81a",
+      "needsInterop": false
+    },
+    "@a2ui/markdown-it": {
+      "src": "../../../../node_modules/.pnpm/@a2ui+markdown-it@0.2.6_@a2ui+web_core@0.18.0/node_modules/@a2ui/markdown-it/src/markdown.js",
+      "file": "@a2ui_markdown-it.js",
+      "fileHash": "dbd2f44f",
       "needsInterop": false
     }
   },
   "chunks": {
+    "chunk-ZCBFQZGM": {
+      "file": "chunk-ZCBFQZGM.js"
+    },
     "chunk-W4AOBUZT": {
       "file": "chunk-W4AOBUZT.js"
     },
-    "chunk-CP3K2LQI": {
-      "file": "chunk-CP3K2LQI.js"
+    "chunk-X4TWIV3E": {
+      "file": "chunk-X4TWIV3E.js"
     },
-    "chunk-UVKRO5ER": {
-      "file": "chunk-UVKRO5ER.js"
+    "chunk-NDEHK4CY": {
+      "file": "chunk-NDEHK4CY.js"
+    },
+    "chunk-2XD6DNLQ": {
+      "file": "chunk-2XD6DNLQ.js"
+    },
+    "chunk-G3PMV62Z": {
+      "file": "chunk-G3PMV62Z.js"
     }
   }
 }

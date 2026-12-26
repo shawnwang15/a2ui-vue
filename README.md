@@ -57,10 +57,10 @@ AI Agent  ◄──(actions, function calls)──  a2ui-vue Renderer
 ## Installation
 
 ```bash
-npm install a2ui-vue zod
+npm install a2ui-vue@1
 ```
 
-> **Requirements**: Vue 3.5+. `zod` is a peer dependency; it is needed to write schemas for custom components.
+> **Requirements**: Vue 3.5+. Rendering the built-in components needs no Zod. You only need Zod 3 (`npm install zod@^3.25.76`) to write schemas for your own components or functions. If your app already uses Zod 4, don't downgrade: import `z` from `'zod/v3'` in the files that define components.
 
 ## Quick Start
 
@@ -75,7 +75,7 @@ const app = createApp(App)
 app.use(
   createA2ui({
     // Everything the renderer sends to the agent: actions, function calls, errors.
-    onOutbound: (message) => sendToAgent(message),
+    onOutbound: (message) => console.log(message),
   }),
 )
 
@@ -124,13 +124,13 @@ export const catalog = extendCatalog(basicCatalog, {
 
 | Topic                    | Link                                                                         |
 | ------------------------ | ---------------------------------------------------------------------------- |
-| Introduction             | [Docs: Introduction](https://shawnwang15.github.io/a2ui-vue/en/)             |
+| Introduction             | [Docs: Home](https://shawnwang15.github.io/a2ui-vue/en/)                     |
 | Getting started          | [Docs: Getting Started](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/getting-started.html) |
-| Messages and surfaces    | [Docs: Messages](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/messages.html)           |
-| Components and catalogs  | [Docs: Components](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/components.html)       |
-| Adapting a component library | [Docs: Adapters](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/adapters.html)        |
-| Theming                  | [Docs: Theming](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/theming.html)           |
-| Restaurant finder sample | [Docs: Samples](https://shawnwang15.github.io/a2ui-vue/en/v1/samples/restaurant-finder.html) |
+| Data and actions         | [Docs: Data and actions](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/interactions.html) |
+| Connecting an agent      | [Docs: Connecting an agent](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/connecting-agents.html) |
+| Customizing the UI       | [Docs: Customizing the UI](https://shawnwang15.github.io/a2ui-vue/en/v1/guide/customization.html) |
+| Examples                 | [Docs: Examples](https://shawnwang15.github.io/a2ui-vue/en/v1/examples/)     |
+| API                      | [Docs: API](https://shawnwang15.github.io/a2ui-vue/en/v1/api/)               |
 
 ## Monorepo Structure
 

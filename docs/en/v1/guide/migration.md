@@ -1,4 +1,11 @@
+---
+title: Migrating from 0.9
+description: API and protocol mapping from a2ui-vue 0.9 to 1.0. This archive page is outside the beginner path.
+---
+
 # Migrating from 0.9
+
+This is an archive note. New readers should start with [Getting started](/en/v1/guide/getting-started).
 
 a2ui-vue 1.0 speaks the [A2UI 1.0](https://a2ui.org/specification/v1.0-a2ui/) protocol only. It is a new renderer
 rather than an upgrade of the 0.9 one: the protocol moved to the official `@a2ui/web_core`, and the public API changed
@@ -37,7 +44,7 @@ Several basic components changed as well: `Text.variant` keeps only `caption` an
 
 ## Steps
 
-1. Install `a2ui-vue@1` and `zod`. Remove the stylesheet import: the plugin injects the catalog styles.
+1. Install `a2ui-vue@1`. Remove the stylesheet import: the plugin injects the catalog styles. You only need Zod when you add component types of your own; see [Choosing a Zod version](/en/v1/guide/customization#zod).
 1. Replace `provideA2UI` with `app.use(createA2ui({ onOutbound }))`, and pass the outbound handler: without it actions
    are dropped.
 1. Rename `A2UISurface` to `A2uiSurface` and read the client from `useA2ui()`.
