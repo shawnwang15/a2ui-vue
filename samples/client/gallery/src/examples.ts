@@ -1,9 +1,10 @@
 import hello from '../../../../packages/vue-renderer/test/fixtures/hello.json'
 import interactive from '../../../../packages/vue-renderer/test/fixtures/interactive.json'
 import nestedVueButton from '../../../../packages/vue-renderer/test/fixtures/nested-vue-button.json'
-import bookingForm from '../../../agent/restaurant_finder/examples/1.0/booking-form.json'
-import restaurantDetail from '../../../agent/restaurant_finder/examples/1.0/restaurant-detail.json'
-import restaurantList from '../../../agent/restaurant_finder/examples/1.0/restaurant-list.json'
+import bookingForm from '../../../agent/restaurant_finder/examples/1.0/booking_form.json'
+import confirmation from '../../../agent/restaurant_finder/examples/1.0/confirmation.json'
+import singleColumnList from '../../../agent/restaurant_finder/examples/1.0/single_column_list.json'
+import twoColumnList from '../../../agent/restaurant_finder/examples/1.0/two_column_list.json'
 import kitchenSink from './kitchen-sink.json'
 
 export interface Example {
@@ -18,7 +19,8 @@ export const EXAMPLES: readonly Example[] = [
   { title: 'Nested Vue button', group: 'Components', messages: nestedVueButton },
   { title: 'Interactive form', group: 'Components', messages: interactive },
   { title: 'Hello', group: 'Components', messages: hello },
-  { title: 'Restaurant list', group: 'Restaurant finder', messages: restaurantList },
-  { title: 'Restaurant detail', group: 'Restaurant finder', messages: restaurantDetail },
+  { title: 'Restaurant list (1-column)', group: 'Restaurant finder', messages: singleColumnList },
+  { title: 'Restaurant list (2-column)', group: 'Restaurant finder', messages: twoColumnList },
   { title: 'Booking form', group: 'Restaurant finder', messages: bookingForm },
+  { title: 'Booking confirmation', group: 'Restaurant finder', messages: confirmation },
 ]

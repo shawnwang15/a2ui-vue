@@ -1,4 +1,4 @@
-import { computeColorVariant } from '@a2ui/web_core/v1_0'
+import { computeColorVariant, isValidCssColor } from '@a2ui/web_core/v1_0'
 import type { CSSProperties } from 'vue'
 
 /**
@@ -19,8 +19,10 @@ export const defaultA2uiTheme: A2uiTheme = { mode: 'system', primaryColor: '#6a6
 
 /** The theme as inline custom properties; they inherit to every component below. */
 export function themeToStyle(theme: A2uiTheme): CSSProperties {
-  const style: Record<string, string> = {}
-  if (theme.primaryColor) {
+  const style: Record<string, string> = {
+    colorScheme: theme.mode === 'dark' ? 'dark' : theme.mode === 'light' ? 'light' : 'light dark',
+  }
+  if (theme.primaryColor && isValidCssColor(theme.primaryColor)) {
     style['--a2ui-color-primary'] = theme.primaryColor
     style['--a2ui-color-primary-light'] = computeColorVariant('light', { colorVar: '--a2ui-color-primary' })
     style['--a2ui-color-primary-dark'] = computeColorVariant('dark', { colorVar: '--a2ui-color-primary' })

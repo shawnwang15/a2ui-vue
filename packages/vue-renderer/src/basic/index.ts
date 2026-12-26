@@ -27,7 +27,7 @@ import {
   basicCatalog,
   computeColorVariant,
   injectBasicCatalogStyles,
-} from '@a2ui/web_core/catalogs/basic/v1'
+} from '@a2ui/web_core/v1_0'
 
 export {
   AudioPlayerApi,

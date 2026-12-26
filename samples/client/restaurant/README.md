@@ -35,7 +35,8 @@ allow the shell's origin.
 | File            | Role                                                                                                              |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `src/client.ts` | Creates the shared client with the outbound handler, sends the user's text, applies the agent's A2UI messages, and forwards actions |
-| `src/App.vue`   | The conversation: one entry per exchange, each rendering its own surfaces                                        |
-| `src/main.ts`   | Installs `createA2ui` with that shared client. `onOutbound` is set on the client, not here                       |
+| `src/App.vue`   | The screen: shows the latest answer only, hides it behind a loading hint while the agent works, and reports errors              |
+| `src/theme.ts`  | Official Restaurant Finder `--a2ui-*` theme tokens and background gradient                                        |
+| `src/main.ts`   | Installs Markdown rendering and `createA2ui` with the shared client and restaurant theme                          |
 
 `samples/shared` holds the transport: the A2A client, and the helpers that read and write A2UI data parts.

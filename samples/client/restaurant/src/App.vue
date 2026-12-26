@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { A2uiSurface, useA2ui, useA2uiTheme } from 'a2ui-vue'
-import { agent, type Turn } from './client'
+import { agent, type Reply } from './client'
 
-const { theme, setTheme } = useA2ui()
+const { theme, setTheme, surfaces } = useA2ui()
 const { themeClass, themeStyle } = useA2uiTheme()
 
-const turns = ref<readonly Turn[]>([])
+// The screen is whatever the agent answered last: its surfaces, plus plain text when there is no surface.
+const reply = ref<Reply>()
 const draft = ref('Top 5 Chinese restaurants in New York.')
 const busy = ref(false)
 const failure = ref<string>()
 const input = useTemplateRef<HTMLInputElement>('input')
+
+const hasContent = computed(() => surfaces.value.length > 0 || Boolean(reply.value?.text))
 
 const isDark = computed(() => theme.value.mode === 'dark')
 const colorScheme = computed(() => {
@@ -18,7 +21,12 @@ const colorScheme = computed(() => {
   return theme.value.mode
 })
 
-const LOADING_TEXTS = ['Finding the best spots for you…', 'Checking reviews…', 'Looking for open tables…']
+const LOADING_TEXTS = [
+  'Finding the best spots for you…',
+  'Checking reviews…',
+  'Looking for open tables…',
+  'Almost there…',
+]
 const loadingText = ref(LOADING_TEXTS[0])
 let loadingTimer: number | undefined
 
@@ -34,11 +42,22 @@ watch(busy, (value) => {
   }
 })
 
-onUnmounted(() => window.clearInterval(loadingTimer))
+onUnmounted(() => {
+  window.clearInterval(loadingTimer)
+  agent.onReply = undefined
+  agent.onBusyChange = undefined
+  agent.onError = undefined
+})
 
-// A turn the agent added by answering an action joins the conversation.
-agent.onTurn = (turn) => {
-  turns.value = [...turns.value, turn]
+// Answers to both typed queries and surface action clicks (`Book Now`, `Submit Reservation`).
+agent.onReply = (value) => {
+  reply.value = value
+}
+agent.onBusyChange = (value) => {
+  busy.value = value
+}
+agent.onError = (message) => {
+  failure.value = message
 }
 
 async function submit(): Promise<void> {
@@ -46,19 +65,8 @@ async function submit(): Promise<void> {
   if (!text || busy.value) {
     return
   }
-  busy.value = true
-  failure.value = undefined
-  try {
-    const turn = await agent.send(text)
-    if (turn) {
-      turns.value = [...turns.value, turn]
-    }
-    input.value?.focus()
-  } catch (error) {
-    failure.value = error instanceof Error ? error.message : String(error)
-  } finally {
-    busy.value = false
-  }
+  await agent.send(text)
+  input.value?.focus()
 }
 
 function toggleTheme(): void {
@@ -73,7 +81,7 @@ function toggleTheme(): void {
     </button>
 
     <main class="shell__main">
-      <img v-if="turns.length === 0" class="shell__hero" src="/hero.png" alt="" />
+      <img v-if="!hasContent" class="shell__hero" src="/hero.png" alt="" />
       <h1 class="shell__title">Restaurant Finder</h1>
 
       <form class="ask" @submit.prevent="submit">
@@ -88,17 +96,16 @@ function toggleTheme(): void {
         />
         <button class="ask__submit" type="submit" :disabled="busy || draft.trim() === ''">Ask</button>
       </form>
-      <p v-if="failure" class="shell__error" role="alert">{{ failure }}</p>
 
       <p v-if="busy" class="shell__status" role="status">{{ loadingText }}</p>
 
-      <ol class="turns">
-        <li v-for="turn in turns" :key="turn.id" class="turns__item">
-          <p v-if="turn.prompt" class="turns__prompt">{{ turn.prompt }}</p>
-          <p v-if="turn.text" class="turns__text">{{ turn.text }}</p>
-          <A2uiSurface v-for="surfaceId in turn.surfaceIds" :key="surfaceId" :surface-id="surfaceId" />
-        </li>
-      </ol>
+      <!-- Hidden, not removed, while the agent works: if the request fails, the screen is still there. -->
+      <section v-show="!busy" class="content">
+        <p v-if="reply?.text" class="content__text">{{ reply.text }}</p>
+        <A2uiSurface v-for="surface in surfaces" :key="surface.id" :surface-id="surface.id" />
+      </section>
+
+      <p v-if="failure" class="shell__error" role="alert">{{ failure }}</p>
     </main>
   </div>
 </template>
@@ -106,9 +113,9 @@ function toggleTheme(): void {
 <style scoped>
 .shell {
   min-height: 100vh;
-  background: light-dark(#f7f7fb, #15171c);
+  background: var(--restaurant-background, light-dark(#f7f7fb, #15171c));
   color: light-dark(#1f2430, #e6e8ee);
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 .shell__main {
@@ -138,9 +145,10 @@ function toggleTheme(): void {
   top: 16px;
   right: 16px;
   padding: 6px 12px;
-  border: 1px solid light-dark(#d9dce5, #2c303a);
+  border: 1px solid light-dark(rgba(217, 220, 229, 0.8), rgba(44, 48, 58, 0.8));
   border-radius: 999px;
-  background: light-dark(#ffffff, #1c1f26);
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(28, 31, 38, 0.85));
+  backdrop-filter: blur(8px);
   color: inherit;
   font: inherit;
   font-size: 14px;
@@ -156,9 +164,9 @@ function toggleTheme(): void {
   flex: 1;
   min-width: 0;
   padding: 12px 20px;
-  border: 1px solid light-dark(#d9dce5, #2c303a);
+  border: 1px solid light-dark(rgba(217, 220, 229, 0.9), rgba(51, 65, 85, 0.9));
   border-radius: 999px;
-  background: light-dark(#ffffff, #1c1f26);
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(30, 41, 59, 0.85));
   color: inherit;
   font: inherit;
 }
@@ -174,9 +182,11 @@ function toggleTheme(): void {
   padding: 12px 24px;
   border: 0;
   border-radius: 999px;
-  background: var(--a2ui-color-primary);
-  color: #fff;
+  background: var(--a2ui-button-background, var(--a2ui-color-primary));
+  box-shadow: var(--a2ui-button-box-shadow, none);
+  color: light-dark(#1f2430, #ffffff);
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -186,37 +196,30 @@ function toggleTheme(): void {
 }
 
 .shell__error,
-.shell__status,
-.turns__prompt {
+.shell__status {
   margin: 16px 0;
   font-size: 14px;
 }
 
 .shell__error {
-  color: light-dark(#d92d20, #f97066);
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: light-dark(rgba(217, 45, 32, 0.08), rgba(249, 112, 102, 0.14));
+  color: light-dark(#b42318, #f97066);
 }
 
-.shell__status,
-.turns__prompt {
+.shell__status {
   color: light-dark(#6b7280, #9aa1b1);
 }
 
-.turns {
+.content {
   display: flex;
   flex-direction: column;
   gap: 24px;
   margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
 }
 
-.turns__item {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.turns__text {
+.content__text {
   margin: 0;
   white-space: pre-wrap;
 }

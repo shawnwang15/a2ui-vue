@@ -75,7 +75,10 @@ export class HostPortalRegistry {
     }
     listeners.add(listener)
     return () => {
-      listeners?.delete(listener)
+      listeners.delete(listener)
+      if (listeners.size === 0) {
+        this.listeners.delete(owner)
+      }
     }
   }
 

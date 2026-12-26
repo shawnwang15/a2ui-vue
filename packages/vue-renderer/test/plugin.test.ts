@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, h } from 'vue'
-import type { OutboundMessageListener } from '@a2ui/web_core'
-import { A2uiClient, createA2ui, useA2ui, type A2uiContext } from '../src/index'
+import type { MarkdownRenderer, OutboundMessageListener } from '@a2ui/web_core'
+import { getMarkdownRenderer, setMarkdownRenderer } from '@a2ui/web_core/universal/host'
+import { A2uiClient, createA2ui, installMarkdown, renderMarkdown, useA2ui, type A2uiContext } from '../src/index'
 import interactive from './fixtures/interactive.json'
 import { child, resolveRoot, viewProps } from './helpers'
 
@@ -30,11 +31,21 @@ function mount(plugin: ReturnType<typeof createA2ui>): A2uiContext {
 }
 
 describe('createA2ui with a shared client', () => {
-  it.each(['onOutbound', 'catalogs', 'onError'] as const)('rejects %s next to a client', (key) => {
-    const options = { client: new A2uiClient(), [key]: key === 'catalogs' ? [] : () => {} }
-    app = createApp({ render: () => null })
-    expect(() => app!.use(createA2ui(options as never))).toThrow(new RegExp(key))
-  })
+  it.each(['onOutbound', 'catalogs', 'onError', 'onWarning', 'validation'] as const)(
+    'rejects %s next to a client',
+    (key) => {
+      const value = {
+        catalogs: [],
+        validation: 'strict',
+        onOutbound: () => {},
+        onError: () => {},
+        onWarning: () => {},
+      }[key]
+      const options = { client: new A2uiClient(), [key]: value }
+      app = createApp({ render: () => null })
+      expect(() => app!.use(createA2ui(options as never))).toThrow(new RegExp(key))
+    },
+  )
 
   it('does not accept client options next to a client in its types', () => {
     // @ts-expect-error client and onOutbound are mutually exclusive
@@ -63,5 +74,30 @@ describe('createA2ui with a shared client', () => {
 
     expect(client.processMessages(interactive)).toEqual([])
     expect(client.getSurface('main')).toBeDefined()
+  })
+})
+
+describe('createA2ui Markdown', () => {
+  afterEach(() => installMarkdown())
+
+  it('keeps a renderer the host registered, and replaces it only when given one', () => {
+    const hostRenderer: MarkdownRenderer = async () => '<p>host</p>'
+    const pluginRenderer: MarkdownRenderer = async () => '<p>plugin</p>'
+    installMarkdown(hostRenderer)
+
+    mount(createA2ui())
+    expect(getMarkdownRenderer()).toBe(hostRenderer)
+    app!.unmount()
+
+    mount(createA2ui({ markdown: pluginRenderer }))
+    expect(getMarkdownRenderer()).toBe(pluginRenderer)
+  })
+
+  it('installs @a2ui/markdown-it when no renderer is registered', () => {
+    setMarkdownRenderer()
+
+    mount(createA2ui())
+
+    expect(getMarkdownRenderer()).toBe(renderMarkdown)
   })
 })

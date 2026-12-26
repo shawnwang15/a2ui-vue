@@ -115,7 +115,7 @@
           "highChair": false,
           "budget": 60,
           "date": "2026-12-20",
-          "seating": "window",
+          "seating": ["window"],
           "diet": ["vegetarian"],
           "guests": [{ "name": "Ada Lovelace" }, { "name": "Grace Hopper" }]
         }

@@ -1,5 +1,16 @@
-import { computed, inject, shallowRef, type App, type ComputedRef, type CSSProperties, type Plugin } from 'vue'
+import {
+  computed,
+  inject,
+  markRaw,
+  shallowRef,
+  type App,
+  type Component,
+  type ComputedRef,
+  type CSSProperties,
+  type Plugin,
+} from 'vue'
 import type { MarkdownRenderer, SurfaceModel } from '@a2ui/web_core'
+import { getMarkdownRenderer } from '@a2ui/web_core/universal/host'
 import { injectBasicCatalogStyles } from '@a2ui/web_core/v1_0'
 import { A2uiClient, type A2uiClientOptions } from '../core/client'
 import { installMarkdown } from '../markdown'
@@ -11,8 +22,19 @@ export { A2UI_CONTEXT_KEY, A2UI_SURFACE_KEY } from './context'
 interface A2uiPluginBaseOptions {
   /** Host-side theme. A2UI 1.0 carries no theme on the wire, so this is the only place a theme lives. */
   readonly theme?: A2uiTheme
-  /** Replaces the Markdown renderer the official `Text` uses. */
+  /**
+   * Replaces the process-wide Markdown renderer the official `Text` element uses.
+   * Because `@a2ui/web_core` stores this renderer globally, passing it affects
+   * every surface in the same JS runtime. Without it, an already-registered
+   * renderer stays in place; otherwise `@a2ui/markdown-it` is installed.
+   */
   readonly markdown?: MarkdownRenderer
+  /**
+   * Custom fallback component rendered when a Vue component throws inside a
+   * surface. Receives `{ componentId, error, retry }` props and can be
+   * overridden per surface via `<A2uiSurface #error>`.
+   */
+  readonly errorFallback?: Component
 }
 
 type Never<T> = { readonly [K in keyof T]?: never }
@@ -29,7 +51,13 @@ export type A2uiPluginOptions =
         readonly client: A2uiClient
       })
 
-const CLIENT_OPTION_KEYS = ['catalogs', 'onOutbound', 'onError'] as const satisfies readonly (keyof A2uiClientOptions)[]
+const CLIENT_OPTION_KEYS = [
+  'catalogs',
+  'onOutbound',
+  'onError',
+  'onWarning',
+  'validation',
+] as const satisfies readonly (keyof A2uiClientOptions)[]
 
 /**
  * Vue plugin that installs the A2UI runtime: one client per application, the
@@ -64,7 +92,9 @@ export function createA2ui(options: A2uiPluginOptions = {}): Plugin {
         surfaces.value = surfaces.value.filter((surface) => surface.id !== surfaceId)
       })
       const theme = shallowRef<A2uiTheme>(options.theme ?? defaultA2uiTheme)
-      installMarkdown(options.markdown)
+      if (options.markdown || !getMarkdownRenderer()) {
+        installMarkdown(options.markdown)
+      }
       injectBasicCatalogStyles()
       const context: A2uiContext = {
         client,
@@ -73,6 +103,7 @@ export function createA2ui(options: A2uiPluginOptions = {}): Plugin {
         setTheme: (next) => {
           theme.value = next
         },
+        errorFallback: options.errorFallback ? markRaw(options.errorFallback) : undefined,
       }
       app.provide(A2UI_CONTEXT_KEY, context)
       app.onUnmount(() => {

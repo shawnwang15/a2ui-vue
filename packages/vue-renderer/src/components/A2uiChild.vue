@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
 import type { ComponentNode, ResolvedChildRef } from '@a2ui/web_core'
-import { resolveChildNode } from '../host/childLookup'
+import { resolveChildNodes } from '../host/childLookup'
 import { A2UI_NODE_KEY } from '../plugin/context'
 import { useSignal } from '../reactivity/useSignal'
 import A2uiNode from './A2uiNode.vue'
@@ -24,15 +24,18 @@ const parent = inject(A2UI_NODE_KEY)
 // node is replaced in place.
 const parentProps = useSignal(parent?.props)
 
-const nodes = computed<ComponentNode[]>(() => {
+const EMPTY_NODES: readonly ComponentNode[] = []
+
+const nodes = computed<readonly ComponentNode[]>((previous) => {
   void parentProps.value
   if (!parent) {
-    return []
+    return previous?.length === 0 ? previous : EMPTY_NODES
   }
-  const refs = props.children ?? (props.child !== undefined && props.child !== null ? [props.child] : [])
-  return refs
-    .map((ref) => resolveChildNode(parent, ref))
-    .filter((node): node is ComponentNode => node !== undefined)
+  const next = resolveChildNodes(parent, props.children ?? [props.child])
+  if (previous && previous.length === next.length && previous.every((node, index) => node === next[index])) {
+    return previous
+  }
+  return next
 })
 </script>
 

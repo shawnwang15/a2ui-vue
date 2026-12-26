@@ -1,6 +1,13 @@
-import { Catalog, type ComponentApi, type FunctionApi, type FunctionImplementation } from '@a2ui/web_core'
+import {
+  Catalog,
+  validateMetadata,
+  type A2uiMetadata,
+  type ComponentApi,
+  type FunctionApi,
+  type FunctionImplementation,
+} from '@a2ui/web_core'
 
-export interface ExtendCatalogOptions {
+export interface ExtendCatalogOptions<F extends FunctionApi = FunctionImplementation> {
   /**
    * Gives the result its own catalog id. The base entries are kept, so an agent
    * may mix the base components with the ones added here through `@catalogId`.
@@ -17,9 +24,18 @@ export interface ExtendCatalogOptions {
   /**
    * Entries that replace the base catalog's functions of the same name. New
    * names, or a different schema, `returnType`, `allowedCallers` or
-   * `requiresUserActivation`, need a new `catalogId`.
+   * `requiresUserActivation`, need a new `catalogId`. An entry without
+   * `execute` declares an agent-side function: calls to it go to the agent.
    */
-  readonly functions?: readonly FunctionImplementation[]
+  readonly functions?: readonly F[]
+  /** The derived catalog's `title`, sent with `inlineCatalogs`. Requires a new `catalogId`. */
+  readonly title?: string
+  /** The derived catalog's `description`, sent with `inlineCatalogs`. Requires a new `catalogId`. */
+  readonly description?: string
+  /** Design guidelines for the agent (`instructions`), sent with `inlineCatalogs`. Requires a new `catalogId`. */
+  readonly instructions?: string
+  /** Catalog-level `metadata`, such as `extensions`, sent with `inlineCatalogs`. Requires a new `catalogId`. */
+  readonly metadata?: A2uiMetadata
 }
 
 function mergeByName<T extends { readonly name: string }>(base: readonly T[], overrides: readonly T[]): T[] {
@@ -34,7 +50,15 @@ function mergeByName<T extends { readonly name: string }>(base: readonly T[], ov
 }
 
 function sameNames(a?: readonly string[], b?: readonly string[]): boolean {
-  return a === b || (a?.length === b?.length && (a ?? []).every((name, index) => name === b?.[index]))
+  if (a === b) {
+    return true
+  }
+  if (!a || !b) {
+    return false
+  }
+  const setA = new Set(a)
+  const setB = new Set(b)
+  return setA.size === setB.size && [...setA].every((name) => setB.has(name))
 }
 
 function sameComponentContract(original: ComponentApi, override: ComponentApi): boolean {
@@ -83,15 +107,62 @@ function assertSameContract<T extends { readonly name: string }>(
  * surface without the agent knowing. For the same reason, adding entries or
  * changing their contract requires a new `catalogId`; without one this throws.
  */
-export function extendCatalog(base: Catalog<ComponentApi>, options: ExtendCatalogOptions = {}): Catalog<ComponentApi> {
+export function extendCatalog<B extends FunctionApi = FunctionImplementation, F extends FunctionApi = B>(
+  base: Catalog<ComponentApi, B>,
+  options: ExtendCatalogOptions<F> = {},
+): Catalog<ComponentApi, B | F> {
   const overrideComponents = options.components ?? []
   const overrideFunctions = options.functions ?? []
-  const components = mergeByName([...base.components.values()], overrideComponents)
-  const functions = mergeByName([...base.functions.values()], overrideFunctions)
+  const components = mergeByName<ComponentApi>([...base.components.values()], overrideComponents)
+  const functions = mergeByName<B | F>([...base.functions.values()], overrideFunctions)
   if (options.catalogId !== undefined && options.catalogId !== base.id) {
-    return base.derive<ComponentApi, FunctionImplementation>({ catalogId: options.catalogId, components, functions })
+    validateMetadata(options.metadata)
+    const derived = base.derive<ComponentApi, B | F>({
+      catalogId: options.catalogId,
+      components,
+      functions,
+      instructions: options.instructions,
+    })
+    if (options.title === undefined && options.description === undefined && options.metadata === undefined) {
+      return derived
+    }
+    const extensionFields = options.metadata
+      ? { ...derived.extensionFields, metadata: options.metadata }
+      : derived.extensionFields
+    return new Catalog<ComponentApi, B | F>(
+      derived.id,
+      derived.protocolVersion,
+      [...derived.components.values()],
+      [...derived.functions.values()],
+      {
+        themeSchema: derived.themeSchema,
+        instructions: derived.instructions,
+        schemaUri: derived.schemaUri,
+        title: options.title,
+        description: options.description,
+        declaredProtocolVersion: derived.declaredProtocolVersion,
+        declaresCatalogId: derived.declaresCatalogId,
+        declaresComponents: derived.declaresComponents,
+        functionsLayout: derived.functionsLayout,
+        unions: derived.unions,
+        defs: derived.defs,
+        extensionFields,
+        commonTypesUri: derived.commonTypesUri,
+        themeLocation: derived.themeLocation,
+        defModels: derived.defModels,
+      },
+    )
+  }
+  const documentFields = (['title', 'description', 'instructions', 'metadata'] as const).filter(
+    (key) => options[key] !== undefined,
+  )
+  if (documentFields.length > 0) {
+    throw new Error(
+      `[a2ui-vue] extendCatalog(): setting ${documentFields.join(', ')} changes the document of ${base.id}. ` +
+        'Pass a new catalogId to derive a catalog with its own metadata.',
+    )
   }
   assertSameContract(base.id, 'component', base.components, overrideComponents, sameComponentContract)
-  assertSameContract(base.id, 'function', base.functions, overrideFunctions, sameFunctionContract)
-  return base.copyWith<ComponentApi, FunctionImplementation>({ components, functions })
+  assertSameContract<FunctionApi>(base.id, 'function', base.functions, overrideFunctions, sameFunctionContract)
+  return base.copyWith<ComponentApi, B | F>({ components, functions })
 }

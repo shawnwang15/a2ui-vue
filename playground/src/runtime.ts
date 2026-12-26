@@ -118,9 +118,7 @@ export function load(payload: unknown): readonly RendererErrorMessage[] {
 }
 
 export function clearSurfaces(): void {
-  for (const surfaceId of [...(client.value?.getSurfaces().keys() ?? [])]) {
-    client.value?.processor.model.deleteSurface(surfaceId)
-  }
+  client.value?.clearSurfaces()
   lastPayload = undefined
 }
 

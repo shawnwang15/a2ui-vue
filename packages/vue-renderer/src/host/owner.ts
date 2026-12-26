@@ -31,3 +31,39 @@ export function findHostOwner(element: Element): HostOwner | undefined {
   }
   return undefined
 }
+
+const surfaceRoots = new WeakMap<Element, object>()
+
+/**
+ * Marks the DOM element a surface renders into, so host elements find their
+ * surface by walking up the DOM instead of through the deprecated
+ * `ComponentNode.context`.
+ */
+export function markSurfaceRoot(element: Element | null | undefined, surface: object | undefined): void {
+  if (!element) {
+    return
+  }
+  if (surface) {
+    surfaceRoots.set(element, surface)
+  } else {
+    surfaceRoots.delete(element)
+  }
+}
+
+/** The surface of the nearest surface root above `element`. */
+export function findSurfaceOf(element: Element): object | undefined {
+  let current: Node | null = element.parentNode
+  while (current) {
+    if (current instanceof Element) {
+      const surface = surfaceRoots.get(current)
+      if (surface !== undefined) {
+        return surface
+      }
+    } else if (typeof ShadowRoot !== 'undefined' && current instanceof ShadowRoot) {
+      current = current.host
+      continue
+    }
+    current = current.parentNode
+  }
+  return undefined
+}

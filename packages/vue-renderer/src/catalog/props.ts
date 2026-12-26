@@ -41,6 +41,8 @@ export function toA2uiViewValue(parent: ComponentNode, value: unknown): unknown 
   return value
 }
 
+const NOOP_SETTER = (): void => {}
+
 /**
  * Converts `ComponentNode.props` into the props a view receives: each binding
  * becomes its value plus a `setXxx` setter, and each child becomes a reference
@@ -53,7 +55,7 @@ export function toA2uiViewProps(parent: ComponentNode, props: NodeProps): Record
       result[key] = toA2uiViewValue(parent, inner.value)
       result[`set${key.charAt(0).toUpperCase()}${key.slice(1)}`] = isWritable(inner)
         ? inner.set
-        : () => {}
+        : NOOP_SETTER
     } else {
       result[key] = toA2uiViewValue(parent, inner)
     }

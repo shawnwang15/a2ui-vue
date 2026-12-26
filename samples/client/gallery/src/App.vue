@@ -22,9 +22,7 @@ const source = computed(() => JSON.stringify(selected.value.messages, null, 2))
 
 function open(example: Example): void {
   selected.value = example
-  for (const surfaceId of [...client.getSurfaces().keys()]) {
-    client.processor.model.deleteSurface(surfaceId)
-  }
+  client.clearSurfaces()
   rejected.value = client.processMessages(example.messages as A2uiInboundPayload)
 }
 

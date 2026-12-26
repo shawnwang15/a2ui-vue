@@ -25,8 +25,10 @@ export default defineConfig({
     },
     rolldownOptions: {
       // One copy of web_core must serve the application and this package alike:
-      // its instance checks and custom element registrations are global.
-      external: ['vue', 'zod', '@a2ui/web_core', '@a2ui/web_core/v1_0', '@a2ui/web_core/universal/host', '@a2ui/markdown-it'],
+      // its instance checks and custom element registrations are global. The
+      // pattern covers every entry point (`/v1_0`, `/universal/host`, ...), so a
+      // new import can never bundle a second copy.
+      external: ['vue', 'zod', '@a2ui/markdown-it', /^@a2ui\/web_core(\/|$)/],
     },
   },
 })

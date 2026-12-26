@@ -1,10 +1,13 @@
 import type { ComponentApi } from '@a2ui/web_core'
 import type { z } from 'zod'
-import type { Component } from 'vue'
+import { markRaw, type Component } from 'vue'
 import { A2uiVueHostElement } from '../host/hostElement'
 
 /** Marks a catalog entry as rendered by a Vue component. */
 export const VUE_COMPONENT_IMPLEMENTATION: unique symbol = Symbol('a2ui-vue:vue-component-implementation')
+
+/** CSS display mode applied to the `<a2ui-vue-*>` host element. */
+export type VueHostDisplay = 'block' | 'flex' | 'contents'
 
 /**
  * A catalog entry that renders with a Vue component.
@@ -18,15 +21,24 @@ export interface VueComponentImplementation<Schema extends z.ZodTypeAny = z.ZodT
   readonly tagName: string
   readonly element: CustomElementConstructor
   readonly component: Component
+  readonly hostDisplay: VueHostDisplay
   readonly [VUE_COMPONENT_IMPLEMENTATION]: true
 }
 
 export interface DefineVueComponentOptions {
   /** Host tag name. Defaults to `a2ui-vue-<component name in kebab case>`. */
   readonly tagName?: string
+  /**
+   * CSS display mode of the `<a2ui-vue-*>` host element. Defaults to `'block'`,
+   * which creates a real layout box so multi-root Vue fragments stay grouped
+   * inside flex containers (`Row`/`Column`) and host ARIA attributes work
+   * reliably across browsers. Pass `'flex'` for a column flex box, or
+   * `'contents'` to opt into transparent wrapper semantics.
+   */
+  readonly hostDisplay?: VueHostDisplay
 }
 
-const tagNameCounts = new Map<string, number>()
+const hostConstructorsByTag = new Map<string, CustomElementConstructor>()
 
 function toKebabCase(name: string): string {
   return name
@@ -35,13 +47,16 @@ function toKebabCase(name: string): string {
     .toLowerCase()
 }
 
-// A custom element class can be defined under one tag name only, so every
-// implementation gets its own class and tag.
-function allocateTagName(name: string): string {
-  const base = `a2ui-vue-${toKebabCase(name)}`
-  const count = (tagNameCounts.get(base) ?? 0) + 1
-  tagNameCounts.set(base, count)
-  return count === 1 ? base : `${base}-${count}`
+// `A2uiVueHostElement` holds no component-specific logic, so caching one
+// subclass per tag name keeps repeated calls (HMR, multiple apps/catalogs)
+// idempotent without leaking new tags into `window.customElements`.
+function hostConstructorFor(tagName: string): CustomElementConstructor {
+  let ctor = hostConstructorsByTag.get(tagName)
+  if (!ctor) {
+    ctor = class extends A2uiVueHostElement {}
+    hostConstructorsByTag.set(tagName, ctor)
+  }
+  return ctor
 }
 
 /**
@@ -57,11 +72,13 @@ export function defineVueComponent<Api extends ComponentApi>(
   component: Component,
   options: DefineVueComponentOptions = {},
 ): VueComponentImplementation<Api['schema']> {
+  const tagName = options.tagName ?? `a2ui-vue-${toKebabCase(api.name)}`
   return {
     ...api,
-    tagName: options.tagName ?? allocateTagName(api.name),
-    element: class extends A2uiVueHostElement {},
-    component,
+    tagName,
+    element: hostConstructorFor(tagName),
+    component: markRaw(component),
+    hostDisplay: options.hostDisplay ?? 'block',
     [VUE_COMPONENT_IMPLEMENTATION]: true,
   }
 }

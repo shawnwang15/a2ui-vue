@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   componentId: string
+  error?: unknown
 }>()
 
 const emit = defineEmits<{
