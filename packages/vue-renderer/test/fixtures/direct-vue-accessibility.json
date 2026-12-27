@@ -1,0 +1,44 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "children": ["send", "secret"],
+          "@accessibility": { "label": "Booking", "live": "polite" }
+        },
+        {
+          "id": "send",
+          "component": "Button",
+          "child": "send_label",
+          "action": { "event": { "name": "send" } },
+          "@accessibility": { "label": { "@path": "/label" }, "description": "Submits the booking" }
+        },
+        {
+          "id": "send_label",
+          "component": "Text",
+          "text": "Submit"
+        },
+        {
+          "id": "secret",
+          "component": "Button",
+          "child": "secret_label",
+          "action": { "event": { "name": "noop" } },
+          "@accessibility": { "hidden": true }
+        },
+        {
+          "id": "secret_label",
+          "component": "Text",
+          "text": "Hidden"
+        }
+      ],
+      "dataModel": {
+        "label": "Send Form"
+      }
+    }
+  }
+]

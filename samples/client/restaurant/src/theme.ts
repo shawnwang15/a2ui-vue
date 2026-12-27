@@ -1,429 +1,96 @@
+import type { A2uiTheme } from 'a2ui-vue'
 
+/**
+ * Background gradient and `--a2ui-*` component overrides ported from the
+ * official A2UI Restaurant Finder theme (`restaurant-theme.ts` / `styles.css`).
+ */
+export const RESTAURANT_BACKGROUND = `radial-gradient(
+    at 0% 0%,
+    light-dark(rgba(161, 196, 253, 0.3), rgba(6, 182, 212, 0.15)) 0px,
+    transparent 50%
+  ),
+  radial-gradient(
+    at 100% 0%,
+    light-dark(rgba(255, 226, 226, 0.3), rgba(59, 130, 246, 0.15)) 0px,
+    transparent 50%
+  ),
+  radial-gradient(
+    at 100% 100%,
+    light-dark(rgba(162, 210, 255, 0.3), rgba(20, 184, 166, 0.15)) 0px,
+    transparent 50%
+  ),
+  radial-gradient(
+    at 0% 100%,
+    light-dark(rgba(255, 200, 221, 0.3), rgba(99, 102, 241, 0.15)) 0px,
+    transparent 50%
+  ),
+  linear-gradient(
+    120deg,
+    light-dark(#f0f4f8, #0f172a) 0%,
+    light-dark(#e2e8f0, #1e293b) 100%
+  )`
 
-import * as Styles from '@a2ui/web_core/styles/index';
-import type { A2UITheme } from 'a2ui-vue';
+export const restaurantTheme: A2uiTheme = {
+  mode: 'system',
+  primaryColor: '#6a6dcd',
+  tokens: {
+    '--restaurant-background': RESTAURANT_BACKGROUND,
 
-/** Elements */
+    // Official restaurant palette tokens
+    '--n-100': '#ffffff',
+    '--n-95': '#f1f1f1',
+    '--n-90': '#e2e2e2',
+    '--n-80': '#c6c6c6',
+    '--n-70': '#ababab',
+    '--n-40': '#5e5e5e',
+    '--n-30': '#474747',
+    '--n-20': '#303030',
+    '--n-10': '#1b1b1b',
+    '--n-0': '#000000',
+    '--p-70': '#a0a3ff',
+    '--p-60': '#8487ea',
+    '--p-40': '#5154b3',
+    '--p-30': '#383b99',
+    '--e-95': '#ffedea',
+    '--e-80': '#ffb4ab',
+    '--e-40': '#ba1a1a',
 
-const a = {
-  'typography-f-sf': true,
-  'typography-fs-n': true,
-  'typography-w-500': true,
-  'layout-as-n': true,
-  'layout-dis-iflx': true,
-  'layout-al-c': true,
-  'typography-td-none': true,
-  'color-c-p40': true,
-};
+    // Button overrides
+    '--a2ui-button-background':
+      'linear-gradient(135deg, light-dark(var(--p-70), var(--p-40)) 0%, light-dark(var(--p-60), var(--p-30)) 100%)',
+    '--a2ui-button-border': 'none',
+    '--a2ui-button-box-shadow': '0 4px 15px rgba(102, 126, 234, 0.4)',
+    '--a2ui-button-font-weight': '500',
+    '--a2ui-button-border-radius': '9999px',
 
-const audio = {
-  'layout-w-100': true,
-};
+    // Markdown link overrides (`More Info`)
+    '--a2ui-text-a-color': 'light-dark(var(--e-40), var(--e-80))',
+    '--a2ui-text-a-font-weight': 'bold',
 
-const body = {
-  'typography-f-s': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-mt-0': true,
-  'layout-mb-2': true,
-  'typography-sz-bm': true,
-  'color-c-n10': true,
-};
+    // Card overrides
+    '--a2ui-card-border': 'none',
+    '--a2ui-card-border-radius': '24px',
+    '--a2ui-card-background':
+      'radial-gradient(circle at top left, light-dark(transparent, rgba(6, 182, 212, 0.15)), transparent 40%), ' +
+      'radial-gradient(circle at bottom right, light-dark(transparent, rgba(139, 92, 246, 0.15)), transparent 40%), ' +
+      'linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.7), rgba(30, 41, 59, 0.7)), light-dark(rgba(255, 255, 255, 0.7), rgba(15, 23, 42, 0.8)))',
 
-const button = {
-  'typography-f-sf': true,
-  'typography-fs-n': true,
-  'typography-w-500': true,
-  'layout-pt-3': true,
-  'layout-pb-3': true,
-  'layout-pl-5': true,
-  'layout-pr-5': true,
-  'layout-mb-1': true,
-  'border-br-16': true,
-  'border-bw-0': true,
-  'border-c-n70': true,
-  'border-bs-s': true,
-  'color-bgc-s30': true,
-  'behavior-ho-80': true,
-};
+    // Image overrides
+    '--a2ui-image-border-radius': '12px',
 
-const heading = {
-  'typography-f-sf': true,
-  'typography-fs-n': true,
-  'typography-w-500': true,
-  'layout-mt-0': true,
-  'layout-mb-2': true,
-};
-
-const iframe = {
-  'behavior-sw-n': true,
-};
-
-const input = {
-  'typography-f-sf': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-pl-4': true,
-  'layout-pr-4': true,
-  'layout-pt-2': true,
-  'layout-pb-2': true,
-  'border-br-6': true,
-  'border-bw-1': true,
-  'color-bc-s70': true,
-  'border-bs-s': true,
-  'layout-as-n': true,
-  'color-c-n10': true,
-};
-
-const p = {
-  'typography-f-s': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-m-0': true,
-  'typography-sz-bm': true,
-  'layout-as-n': true,
-  'color-c-n10': true,
-};
-
-const orderedList = {
-  'typography-f-s': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-m-0': true,
-  'typography-sz-bm': true,
-  'layout-as-n': true,
-  'color-c-n10': true,
-};
-
-const unorderedList = {
-  'typography-f-s': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-m-0': true,
-  'typography-sz-bm': true,
-  'layout-as-n': true,
-  'color-c-n10': true,
-};
-
-const listItem = {
-  'typography-f-s': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'layout-m-0': true,
-  'typography-sz-bm': true,
-  'layout-as-n': true,
-  'color-c-n10': true,
-};
-
-const pre = {
-  'typography-f-c': true,
-  'typography-fs-n': true,
-  'typography-w-400': true,
-  'typography-sz-bm': true,
-  'typography-ws-p': true,
-  'layout-as-n': true,
-};
-
-const textarea = {
-  ...input,
-  'layout-r-none': true,
-  'layout-fs-c': true,
-};
-
-const video = {
-  'layout-el-cv': true,
-};
-
-const aLight = Styles.merge(a, {});
-const inputLight = Styles.merge(input, {});
-const textareaLight = Styles.merge(textarea, {});
-const buttonLight = Styles.merge(button, {});
-const bodyLight = Styles.merge(body, {});
-const pLight = Styles.merge(p, {});
-const preLight = Styles.merge(pre, {});
-const orderedListLight = Styles.merge(orderedList, {});
-const unorderedListLight = Styles.merge(unorderedList, {});
-const listItemLight = Styles.merge(listItem, {});
-
-export const theme: A2UITheme = {
-  additionalStyles: {
-    Button: {
-      '--n-35': 'var(--n-100)',
-      '--n-10': 'var(--n-0)',
-      background:
-        'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
-      boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)',
-      padding: '12px 28px',
-      textTransform: 'uppercase',
-    },
-    Text: {
-      h1: {
-        color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
-        '-webkit-background-clip': 'text',
-        'background-clip': 'text',
-        '-webkit-text-fill-color': 'transparent',
-      },
-      h2: {
-        color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
-        '-webkit-background-clip': 'text',
-        'background-clip': 'text',
-        '-webkit-text-fill-color': 'transparent',
-      },
-      h3: {
-        color: 'transparent',
-        background:
-          'linear-gradient(135deg, light-dark(#818cf8, #06b6d4) 0%, light-dark(#a78bfa, #3b82f6) 100%)',
-        '-webkit-background-clip': 'text',
-        'background-clip': 'text',
-        '-webkit-text-fill-color': 'transparent',
-      },
-      h4: {},
-      h5: {},
-      body: {},
-      caption: {},
-    },
-    Card: {
-      background:
-        'radial-gradient(circle at top left, light-dark(transparent, rgba(6, 182, 212, 0.15)), transparent 40%), radial-gradient(circle at bottom right, light-dark(transparent, rgba(139, 92, 246, 0.15)), transparent 40%), linear-gradient(135deg, light-dark(rgba(255, 255, 255, 0.7), rgba(30, 41, 59, 0.7)), light-dark(rgba(255, 255, 255, 0.7), rgba(15, 23, 42, 0.8)))',
-    },
-    TextField: {
-      '--p-0': 'light-dark(var(--n-0), #1e293b)',
-    },
+    // Form & list overrides
+    '--a2ui-checkbox-label-font-size': '0.875rem',
+    '--a2ui-checkbox-background': 'light-dark(var(--n-100), var(--n-20))',
+    '--a2ui-checkbox-border': '1px solid light-dark(var(--p-60), var(--p-40))',
+    '--a2ui-choicepicker-gap': '0.5rem',
+    '--a2ui-choicepicker-padding': '0.5rem',
+    '--a2ui-choicepicker-label-color': 'light-dark(var(--n-20), var(--n-90))',
+    '--a2ui-choicepicker-label-font-size': '0.875rem',
+    '--a2ui-datetimeinput-background': 'light-dark(var(--n-100), var(--n-20))',
+    '--a2ui-datetimeinput-border': '1px solid light-dark(var(--n-80), var(--n-30))',
+    '--a2ui-datetimeinput-padding': '0.5rem',
+    '--a2ui-list-padding': '0.5rem',
+    '--a2ui-slider-track-margin': '0.25rem 0',
+    '--a2ui-slider-thumb-margin': '-0.25rem 0',
   },
-  components: {
-    AudioPlayer: {},
-    Button: {
-      'layout-pt-2': true,
-      'layout-pb-2': true,
-      'layout-pl-3': true,
-      'layout-pr-3': true,
-      'border-br-12': true,
-      'border-bw-0': true,
-      'border-bs-s': true,
-      'color-bgc-p30': true,
-      'behavior-ho-70': true,
-      'typography-w-400': true,
-    },
-    Card: { 'border-br-9': true, 'layout-p-4': true, 'color-bgc-n100': true },
-    CheckBox: {
-      element: {
-        'layout-m-0': true,
-        'layout-mr-2': true,
-        'layout-p-2': true,
-        'border-br-12': true,
-        'border-bw-1': true,
-        'border-bs-s': true,
-        'color-bgc-p100': true,
-        'color-bc-p60': true,
-        'color-c-n30': true,
-        'color-c-p30': true,
-      },
-      label: {
-        'color-c-p30': true,
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-flx-1': true,
-        'typography-sz-ll': true,
-      },
-      container: {
-        'layout-dsp-iflex': true,
-        'layout-al-c': true,
-      },
-    },
-    Column: {
-      'layout-g-2': true,
-    },
-    DateTimeInput: {
-      container: {
-        'typography-sz-bm': true,
-        'layout-w-100': true,
-        'layout-g-2': true,
-        'layout-dsp-flexhor': true,
-        'layout-al-c': true,
-        'typography-ws-nw': true,
-      },
-      label: {
-        'color-c-p30': true,
-        'typography-sz-bm': true,
-      },
-      element: {
-        'layout-pt-2': true,
-        'layout-pb-2': true,
-        'layout-pl-3': true,
-        'layout-pr-3': true,
-        'border-br-2': true,
-        'border-bw-1': true,
-        'border-bs-s': true,
-        'color-bgc-p100': true,
-        'color-bc-p60': true,
-        'color-c-n30': true,
-        'color-c-p30': true,
-      },
-    },
-    Divider: {},
-    Image: {
-      all: {
-        'border-br-5': true,
-        'layout-el-cv': true,
-        'layout-w-100': true,
-        'layout-h-100': true,
-      },
-      avatar: { 'is-avatar': true },
-      header: {},
-      icon: {},
-      largeFeature: {},
-      mediumFeature: {},
-      smallFeature: {},
-    },
-    Icon: {},
-    List: {
-      'layout-g-4': true,
-      'layout-p-2': true,
-    },
-    Modal: {
-      backdrop: { 'color-bbgc-p60_20': true },
-      element: {
-        'border-br-2': true,
-        'color-bgc-p100': true,
-        'layout-p-4': true,
-        'border-bw-1': true,
-        'border-bs-s': true,
-        'color-bc-p80': true,
-      },
-    },
-    ChoicePicker: {
-      container: {},
-      label: {},
-      element: {},
-    },
-    Row: {
-      'layout-g-4': true,
-    },
-    Slider: {
-      container: {},
-      label: {},
-      element: {},
-    },
-    Tabs: {
-      container: {},
-      controls: { all: {}, selected: {} },
-      element: {},
-    },
-    Text: {
-      all: {
-        'layout-w-100': true,
-        'layout-g-2': true,
-      },
-      h1: {
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-m-0': true,
-        'layout-p-0': true,
-        'typography-sz-hs': true,
-      },
-      h2: {
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-m-0': true,
-        'layout-p-0': true,
-        'typography-sz-tl': true,
-      },
-      h3: {
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-m-0': true,
-        'layout-p-0': true,
-        'typography-sz-tl': true,
-      },
-      h4: {
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-m-0': true,
-        'layout-p-0': true,
-        'typography-sz-bl': true,
-      },
-      h5: {
-        'typography-f-sf': true,
-        'typography-v-r': true,
-        'typography-w-400': true,
-        'layout-m-0': true,
-        'layout-p-0': true,
-        'typography-sz-bm': true,
-      },
-      body: {},
-      caption: {},
-    },
-    TextField: {
-      container: {
-        'typography-sz-bm': true,
-        'layout-w-100': true,
-        'layout-g-2': true,
-        'layout-dsp-flexhor': true,
-        'layout-al-c': true,
-        'typography-ws-nw': true,
-      },
-      label: {
-        'layout-flx-0': true,
-        'color-c-p30': true,
-      },
-      element: {
-        'typography-sz-bm': true,
-        'layout-pt-2': true,
-        'layout-pb-2': true,
-        'layout-pl-3': true,
-        'layout-pr-3': true,
-        'border-br-2': true,
-        'border-bw-1': true,
-        'border-bs-s': true,
-        'color-bgc-p100': true,
-        'color-bc-p60': true,
-        'color-c-n30': true,
-        'color-c-p30': true,
-      },
-    },
-    Video: {
-      'border-br-5': true,
-      'layout-el-cv': true,
-    },
-  },
-  elements: {
-    a: aLight,
-    audio,
-    body: bodyLight,
-    button: buttonLight,
-    h1: heading,
-    h2: heading,
-    h3: heading,
-    h4: heading,
-    h5: heading,
-    iframe,
-    input: inputLight,
-    p: pLight,
-    pre: preLight,
-    textarea: textareaLight,
-    video,
-  },
-  markdown: {
-    p: [...Object.keys(pLight)],
-    h1: [...Object.keys(heading)],
-    h2: [...Object.keys(heading)],
-    h3: [...Object.keys(heading)],
-    h4: [...Object.keys(heading)],
-    h5: [...Object.keys(heading)],
-    ul: [...Object.keys(unorderedListLight)],
-    ol: [...Object.keys(orderedListLight)],
-    li: [...Object.keys(listItemLight)],
-    a: [...Object.keys(aLight)],
-    strong: [],
-    em: [],
-  },
-};
+}

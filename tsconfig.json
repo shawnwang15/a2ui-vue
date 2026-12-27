@@ -15,9 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
-  },
-  "references": [
-    { "path": "./projects/restaurant" }
-  ]
+  }
 }
-

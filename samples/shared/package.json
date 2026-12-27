@@ -1,0 +1,13 @@
+{
+  "name": "@a2ui-vue-samples/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A2A transport helpers shared by the a2ui-vue samples",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "a2ui-vue": "workspace:*"
+  }
+}

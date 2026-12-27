@@ -1,63 +1,41 @@
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import dts from 'vite-plugin-dts'
 
-
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import dts from 'vite-plugin-dts';
-import { resolve } from 'path';
-
-export default defineConfig(({ mode }) => {
-  const isLib = mode === 'lib';
-  const projectRoot = __dirname;
-
-  return {
-    plugins: [
-      vue(
-          {
-              template: {
-                  compilerOptions: {
-                      // 将所有带短横线的标签名都视为自定义元素
-                      isCustomElement: (tag) => tag.includes('a2ui-')
-                  }
-              }
-          }
-      ),
-      ...(isLib
-        ? [dts({
-            rollupTypes: true,
-            exclude: ['src/examples/**'],
-            bundledPackages: ['@a2ui/web_core','zod']
-          })]
-        : []),
-    ],
-    root: isLib ? '.' : resolve(projectRoot, 'src/examples'),
-    build: isLib
-      ? {
-          lib: {
-            entry: resolve(__dirname, 'src/index.ts'),
-            name: 'A2UIVue',
-            formats: ['es', 'cjs'],
-            fileName: (format) => `index.${format === 'es' ? 'mjs' : 'js'}`,
-          },
-          rollupOptions: {
-            external: ['vue'],
-            output: {
-              globals: {
-                vue: 'Vue'
-              },
-            },
-          }
-        }
-      : {
-          outDir: resolve(__dirname, 'dist-examples'),
+export default defineConfig({
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: {
+          // Official basic components are custom elements such as <a2ui-basic-row>.
+          isCustomElement: (tag) => tag.startsWith('a2ui-'),
         },
-    resolve: {
-      alias: {
-        '@': resolve(projectRoot, 'src')
       },
+    }),
+    dts({
+      tsconfigPath: fileURLToPath(new URL('./tsconfig.json', import.meta.url)),
+      outDirs: { dir: 'dist', moduleFormat: 'esm' },
+      cleanVueFileName: true,
+    }),
+  ],
+  build: {
+    sourcemap: true,
+    lib: {
+      entry: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
+      formats: ['es'],
+      fileName: () => 'index.mjs',
     },
-    server: {
-      port: 5173,
-      open: true,
+    rolldownOptions: {
+      // One copy of web_core must serve the application and this package alike:
+      // its instance checks and custom element registrations are global. The
+      // patterns cover every entry point (`/v1_0`, `/universal/host`, ...), so
+      // a new import can never bundle a second copy.
+      external: [
+        /^vue(\/|$)/,
+        /^@a2ui\/markdown-it(\/|$)/,
+        /^@a2ui\/web_core(\/|$)/,
+      ],
     },
-  };
-});
+  },
+})

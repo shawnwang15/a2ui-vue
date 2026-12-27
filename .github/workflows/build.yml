@@ -29,18 +29,30 @@ jobs:
     - name: Install dependencies
       run: pnpm install
 
-    - name: Run build lib
+    # The playground and the samples consume the built package and its types.
+    - name: Build a2ui-vue
       run: pnpm run build:lib
 
-    - name: Run build
+    - name: Typecheck
+      run: pnpm run typecheck
+
+    - name: Test a2ui-vue
+      run: pnpm run test
+
+    - name: Validate agent examples
+      run: pnpm --filter @a2ui/agent-restaurant-finder validate:examples
+
+    - name: Build docs
       run: pnpm run build:doc
 
     - name: Upload artifact
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: actions/upload-pages-artifact@v3
       with:
           # 修改这里！设置为你的打包目录（如 dist, build, out 等）
           path: ./docs/.vitepress/dist
   deploy:
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       needs: build
       runs-on: ubuntu-latest
       environment:

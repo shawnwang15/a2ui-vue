@@ -1,10 +1,9 @@
-# robots.txt for a2ui-vue(A2UI、a2ui) documentation
-# https://shawnjs.github.io/a2ui-vue/
+# robots.txt for a2ui-vue documentation
+# https://shawnwang15.github.io/a2ui-vue/
 
 User-agent: *
 Allow: /
 
-# AI / LLM crawlers — explicitly permitted for GEO
 User-agent: GPTBot
 Allow: /
 
@@ -35,4 +34,4 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
-Sitemap: https://shawnjs.github.io/a2ui-vue/sitemap.xml
+Sitemap: https://shawnwang15.github.io/a2ui-vue/sitemap.xml
