@@ -46,11 +46,13 @@ jobs:
       run: pnpm run build:doc
 
     - name: Upload artifact
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: actions/upload-pages-artifact@v3
       with:
           # 修改这里！设置为你的打包目录（如 dist, build, out 等）
           path: ./docs/.vitepress/dist
   deploy:
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       needs: build
       runs-on: ubuntu-latest
       environment:
