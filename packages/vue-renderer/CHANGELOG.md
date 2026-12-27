@@ -6,7 +6,7 @@ The Vue 3 renderer for A2UI 1.0. This release is a break with 0.9.x on purpose: 
 
 #### Protocol handled by the official core
 
-- Depends on the published `@a2ui/web_core` (`~0.18.0`). The copy of the core that lived in this repository is gone.
+- Depends on the published `@a2ui/web_core` (`^0.19.0`). The copy of the core that lived in this repository is gone.
 - `A2uiClient` and `createA2uiClient` wrap the official `MessageProcessor` and pin it to `1.0`.
 - `createA2ui` is the Vue plugin. It installs the client, the official basic catalog styles, the Markdown renderer and
   the host-side theme. `useA2ui` returns the runtime: `client`, `surfaces`, `theme` and `setTheme`.
@@ -26,10 +26,11 @@ The Vue 3 renderer for A2UI 1.0. This release is a break with 0.9.x on purpose: 
 - `useA2uiComponent(api)` gives that component its resolved props, `@metadata`, a `weightStyle`, and the two element
   markers for accessibility and validation errors.
 - `A2uiChild` renders the child a prop refers to; `A2uiNode` renders any resolved node.
-- Every Vue component renders inside an `<a2ui-vue-*>` host element (`display: contents`) that carries its
-  `@accessibility`: `aria-live`, `aria-hidden` and `inert` on the host, the label and description on the element the
-  component marks. In an official container Vue teleports the component into the host the container created, so the
-  content stays in the application's Vue tree with its provided context.
+- Every Vue component renders inside an `<a2ui-vue-*>` host element (`display: block` by default; `hostDisplay`
+  also accepts `'flex'` and `'contents'`) that carries its `@accessibility`: `aria-live`, `aria-hidden` and `inert` on
+  the host, the label and description on the element the component marks. In an official container Vue teleports the
+  component into the host the container created, so the content stays in the application's Vue tree with its provided
+  context.
 - `extendCatalog` replaces components or functions by name, optionally under a new catalog id. Under the base id it
   only re-implements existing entries with an unchanged contract (schema, placement rules, function return type and
   callers) and throws otherwise, since a catalog id names one fixed contract between agent and renderer; adding or

@@ -74,9 +74,9 @@ props with `useA2uiComponent`, and renders the children it refers to with `A2uiC
 ```vue
 <!-- VueButton.vue -->
 <script setup lang="ts">
-import { A2uiChild, useA2uiComponent, type ButtonApi } from 'a2ui-vue'
+import { A2uiChild, ButtonApi, useA2uiComponent } from 'a2ui-vue'
 
-const { bound, weightStyle } = useA2uiComponent<ButtonApi>()
+const { bound, weightStyle } = useA2uiComponent(ButtonApi)
 </script>
 
 <template>
@@ -92,7 +92,7 @@ const { bound, weightStyle } = useA2uiComponent<ButtonApi>()
 ```
 
 ```ts
-//catalog.ts
+// catalog.ts
 import { basicCatalog, ButtonApi, defineVueComponent, extendCatalog } from 'a2ui-vue'
 import VueButton from './VueButton.vue'
 
@@ -113,7 +113,7 @@ To add components of your own instead, give them a catalog of their own:
 
 ```ts
 import { z } from 'zod' // or 'zod/v3' if your app uses Zod 4
-import { componentId, extendCatalog } from 'a2ui-vue'
+import { basicCatalog, defineVueComponent, extendCatalog } from 'a2ui-vue'
 
 export const catalog = extendCatalog(basicCatalog, {
   catalogId: 'https://example.com/a2ui/acme.json',

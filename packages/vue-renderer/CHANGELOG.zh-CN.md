@@ -6,7 +6,7 @@
 
 #### 协议交给官方核心
 
-- 依赖已发布的 `@a2ui/web_core`（`~0.18.0`），仓库内自带的核心拷贝移除。
+- 依赖已发布的 `@a2ui/web_core`（`^0.19.0`），仓库内自带的核心拷贝移除。
 - `A2uiClient` 与 `createA2uiClient` 封装官方 `MessageProcessor`，并固定为 `1.0`。
 - `createA2ui` 是 Vue 插件，负责安装 client、官方 basic catalog 样式、Markdown 渲染器和宿主侧主题。`useA2ui` 返回运行时：`client`、`surfaces`、`theme` 与 `setTheme`。
 - `A2uiSurface` 渲染一个 surface，只需 `surfaceId`，surface 从当前应用的运行时里查找。
@@ -22,7 +22,7 @@
 - `defineVueComponent(api, component)` 把组件 API 与 Vue 组件配对。
 - `useA2uiComponent(api)` 为组件提供已求值的 props、`@metadata`、`weightStyle`，以及无障碍标签和校验错误的元素标记方法。
 - `A2uiChild` 渲染某个 prop 引用的子组件；`A2uiNode` 渲染任意已解析节点。
-- 每个 Vue 组件都渲染在一个 `<a2ui-vue-*>` 宿主元素（`display: contents`）里，宿主承载它的 `@accessibility`：`aria-live`、`aria-hidden` 和 `inert` 写在宿主上，label 和 description 写在组件标记的元素上。在官方容器里，Vue 通过 Teleport 把组件渲染进容器创建的宿主，内容仍留在应用的 Vue 树中，保留 provide/inject 上下文。
+- 每个 Vue 组件都渲染在一个 `<a2ui-vue-*>` 宿主元素（默认 `display: block`，可通过 `hostDisplay` 切换为 `'flex'` 或 `'contents'`）里，宿主承载它的 `@accessibility`：`aria-live`、`aria-hidden` 和 `inert` 写在宿主上，label 和 description 写在组件标记的元素上。在官方容器里，Vue 通过 Teleport 把组件渲染进容器创建的宿主，内容仍留在应用的 Vue 树中，保留 provide/inject 上下文。
 - `extendCatalog` 按名称替换组件或函数，可选使用新的 catalog id。沿用原 id 时，只能重新实现已有条目，且约定（schema、父子约束、函数的返回类型和调用方）必须不变，否则直接报错：catalog id 代表 Agent 与渲染器之间一份固定的约定，新增或修改条目需要新的 catalog id。`createVueCatalog` 从零创建 catalog。
 
 #### 宿主侧主题

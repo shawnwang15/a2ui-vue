@@ -1,6 +1,9 @@
 # Dependencies
 node_modules
 
+# Sandbox for verifying the published package
+/verify-release/
+
 # Build output
 dist
 dist-examples

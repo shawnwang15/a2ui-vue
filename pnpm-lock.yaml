@@ -42,11 +42,11 @@ importers:
   packages/vue-renderer:
     dependencies:
       '@a2ui/markdown-it':
-        specifier: ~0.2.6
-        version: 0.2.6(@a2ui/web_core@0.18.0)
+        specifier: ~0.2.7
+        version: 0.2.7(@a2ui/web_core@0.19.1)
       '@a2ui/web_core':
-        specifier: ~0.18.0
-        version: 0.18.0
+        specifier: ^0.19.0
+        version: 0.19.1
     devDependencies:
       '@types/node':
         specifier: ^20.17.19
@@ -113,11 +113,11 @@ importers:
   samples/agent/restaurant_finder:
     dependencies:
       '@a2ui/agent':
-        specifier: ~0.4.0
-        version: 0.4.0
+        specifier: ~0.4.1
+        version: 0.4.1
       '@a2ui/web_core':
-        specifier: ~0.18.0
-        version: 0.18.0
+        specifier: ^0.19.0
+        version: 0.19.1
       cors:
         specifier: ^2.8.5
         version: 2.8.6
@@ -211,16 +211,16 @@ importers:
 
 packages:
 
-  '@a2ui/agent@0.4.0':
-    resolution: {integrity: sha512-KZ0uPXnsCUwpZpDDxAQIDZI6KnP2RKNogQjgn+jmYiHP8WN+pxgc8IjgxaoQW68pFtGd0Ft4tDVG3bCYkg0MCQ==}
+  '@a2ui/agent@0.4.1':
+    resolution: {integrity: sha512-W21Gzope1GeP6SCtknDw0Sk60bjeCNbAOWp0/GSise0fvac8MP+tVd7Nhj/1vmjYKuAxiAq4wV1WFo6h++eHzw==}
 
-  '@a2ui/markdown-it@0.2.6':
-    resolution: {integrity: sha512-kcvzmIcYJPpJ2srNEpvzR7IpNQomY0MbJfgFBCr4q+la+am9dtZ+HaSjqypsASihpzQ9P7TuoNCeOMI2TZY9AA==}
+  '@a2ui/markdown-it@0.2.7':
+    resolution: {integrity: sha512-dbPfrhSc0zduPyj+8+u+s4UM+oGlTlHhYJDOorKdi1bjXQVrOXocSESgG85DsdE4kY9cHxzdxQJYNm0kVFwQOA==}
     peerDependencies:
-      '@a2ui/web_core': ^0.18.0
+      '@a2ui/web_core': ^0.19.0
 
-  '@a2ui/web_core@0.18.0':
-    resolution: {integrity: sha512-XI8RDE73v3y2PrIlJBbpwWEoi2tlqgrlsJpK0vt/OkK3YTnymerp42N/N47sXLU9S1nDWO/m02UK8npnr91ibQ==}
+  '@a2ui/web_core@0.19.1':
+    resolution: {integrity: sha512-f538frGzqOH/XguRu6B53mCZqCPlpQoZcFXtah5bREuqfrDj1Ezzrbq1cMBiMHAvgPI2YUH0SqiWS2BbT4DYAw==}
 
   '@algolia/abtesting@1.15.2':
     resolution: {integrity: sha512-rF7vRVE61E0QORw8e2NNdnttcl3jmFMWS9B4hhdga12COe+lMa26bQLfcBn/Nbp9/AF/8gXdaRCPsVns3CnjsA==}
@@ -2334,18 +2334,18 @@ packages:
 
 snapshots:
 
-  '@a2ui/agent@0.4.0':
+  '@a2ui/agent@0.4.1':
     dependencies:
-      '@a2ui/web_core': 0.18.0
+      '@a2ui/web_core': 0.19.1
       antlr4ng: 3.0.16
 
-  '@a2ui/markdown-it@0.2.6(@a2ui/web_core@0.18.0)':
+  '@a2ui/markdown-it@0.2.7(@a2ui/web_core@0.19.1)':
     dependencies:
-      '@a2ui/web_core': 0.18.0
+      '@a2ui/web_core': 0.19.1
       dompurify: 3.5.1
       markdown-it: 14.3.3
 
-  '@a2ui/web_core@0.18.0':
+  '@a2ui/web_core@0.19.1':
     dependencies:
       '@lit/context': 1.1.6
       '@preact/signals-core': 1.15.0
